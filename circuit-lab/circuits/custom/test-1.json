@@ -1,0 +1,122 @@
+{
+  "name": "Test 1",
+  "parts": [
+    {
+      "id": "pe80e6b0c",
+      "type": "led",
+      "x": -1,
+      "y": -7,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "pb8200063",
+      "type": "junction",
+      "x": 6,
+      "y": -7,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "pdcea335f",
+      "type": "junction",
+      "x": 6,
+      "y": 2,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "p4321de8a",
+      "type": "switch",
+      "x": -26,
+      "y": -7,
+      "rot": 0,
+      "value": 0,
+      "closed": false
+    },
+    {
+      "id": "p3e9c425b",
+      "type": "supply",
+      "x": -13,
+      "y": 3,
+      "rot": 0,
+      "value": 5
+    },
+    {
+      "id": "p4e72b66d",
+      "type": "resistor",
+      "x": -13,
+      "y": -7,
+      "rot": 0,
+      "value": 300
+    }
+  ],
+  "wires": [
+    {
+      "id": "p2307b992",
+      "a": {
+        "part": "pe80e6b0c",
+        "pin": 1
+      },
+      "b": {
+        "part": "pb8200063",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p18a9dcfb",
+      "a": {
+        "part": "pb8200063",
+        "pin": 0
+      },
+      "b": {
+        "part": "pdcea335f",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p1a6f08f2",
+      "a": {
+        "part": "p3e9c425b",
+        "pin": 1
+      },
+      "b": {
+        "part": "pdcea335f",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pce974c92",
+      "a": {
+        "part": "p3e9c425b",
+        "pin": 0
+      },
+      "b": {
+        "part": "p4321de8a",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pdd2748b1",
+      "a": {
+        "part": "p4321de8a",
+        "pin": 1
+      },
+      "b": {
+        "part": "p4e72b66d",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pd833efab",
+      "a": {
+        "part": "p4e72b66d",
+        "pin": 1
+      },
+      "b": {
+        "part": "pe80e6b0c",
+        "pin": 0
+      }
+    }
+  ]
+}

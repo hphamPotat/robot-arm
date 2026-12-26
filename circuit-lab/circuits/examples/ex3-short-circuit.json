@@ -1,0 +1,64 @@
+{
+  "name": "Ex3 - Boom: short circuit",
+  "parts": [
+    {
+      "id": "bat",
+      "type": "battery9",
+      "x": 0,
+      "y": 2,
+      "rot": 0,
+      "value": 9
+    },
+    {
+      "id": "j1",
+      "type": "junction",
+      "x": -2,
+      "y": -2,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "j2",
+      "type": "junction",
+      "x": 2,
+      "y": -2,
+      "rot": 0,
+      "value": 0
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "part": "bat",
+        "pin": 0
+      },
+      "b": {
+        "part": "j1",
+        "pin": 0
+      }
+    },
+    {
+      "id": "w2",
+      "a": {
+        "part": "j1",
+        "pin": 0
+      },
+      "b": {
+        "part": "j2",
+        "pin": 0
+      }
+    },
+    {
+      "id": "w3",
+      "a": {
+        "part": "j2",
+        "pin": 0
+      },
+      "b": {
+        "part": "bat",
+        "pin": 1
+      }
+    }
+  ]
+}

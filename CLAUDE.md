@@ -1,0 +1,87 @@
+# Robot arm project
+
+Claude: this file is the background for every conversation here. Use it instead of asking me to explain again.
+When a stage is finished, a decision changes or a folder is added, update this file in the same session.
+
+## Goal
+
+Build an SO-101 desktop robot arm (open source, 5 joints plus a gripper) and properly understand every part of it:
+volts, amps and watts, motors and gears, degrees of freedom, why each part connects where it does, and the movement math.
+The learning matters more than finishing quickly. I also want to document the process and may publish an article about it.
+
+The idea started with an Instagram reel that builds up a robot arm one problem at a time:
+https://www.instagram.com/reel/DhSk7GUAUOd/
+
+## About me
+
+- I built a basic cardboard robot before (head and arms moved by servos, Arduino-style board), with help from AI.
+- I'm a beginner in electronics. Explain in plain language, say why, and define new terms.
+- Give prices in CAD and check that sellers ship to Canada.
+
+## Where things stand
+
+Last updated: 2026-12-24
+
+- **Current stage: 1 (electricity).** No measurements done yet.
+- I don't have the cardboard robot or its parts with me, so I'm practising with circuits in Circuit Lab.
+- Still unknown: the model of my servos, and which board and shield I have. Ask me for a close-up photo once I have them.
+- **Next step:** in Circuit Lab, build a 5V supply + resistor + LED loop. Predict the current with (5V - 2V) / resistance, then compare.
+
+## Learning plan
+
+Roughly 3-4 months at 4-6 hours a week.
+
+| Stage | Learn | Do | Buy |
+|---|---|---|---|
+| 1. Electricity | Volts, amps, watts, shared ground | Draw and measure the cardboard robot's circuit | Multimeter, maybe a USB power meter |
+| 2. Motors and gears | Torque, speed, gear ratios, feedback | Test one real SO-101 motor | 1 motor, control board, power supply |
+| 3. Joints and links | Degrees of freedom, leverage | Build a two-joint cardboard arm | Nothing |
+| 4. Movement math | Joint angles to hand position, and the reverse | Write it in Python and test on the cardboard arm | Nothing |
+| 5. The real build | Tolerances, assembly, calibration | Print the frame, build one joint at a time | 5 more motors, printing |
+| 6. Make it useful | Smooth motion, repeatability | Pick up an object 20 times and record the success rate | Nothing |
+
+## Decisions already made
+
+- **Separate parts, not a kit**, because I want to learn from choosing each one.
+- **Buy in stages.** One motor first, and the other five only after it works.
+- **One arm (the follower).** A second "leader" arm can come later.
+- **7.4V motors:** six Feetech STS3215, 1/345 gear (C001), with a 5V 4A supply and a Waveshare bus servo board, as in the official parts list.
+  Never connect a 12V supply to 7.4V motors.
+- **3D printing:** a local library makerspace (about $0.10 per gram, short training needed first).
+- Prices were looked up in December 2026. Check them again before buying.
+
+Official design, parts list and print files: https://github.com/TheRobotStudio/SO-ARM100
+Assembly guide: https://huggingface.co/docs/lerobot/so101
+
+## Folders
+
+| Path | Purpose |
+|---|---|
+| `CLAUDE.md` | This file: goal, plan, decisions and progress |
+| `circuit-lab/` | TypeScript web app for practising circuits. Drag in parts, wire them, turn on the power, and mistakes "blow up" on screen with an explanation |
+| `circuit-lab/src/` | The app's code. `parts.ts` defines the parts, `simulator.ts` does the circuit math, `draw.ts` draws parts and wires, `effects.ts` does explosions and sound, `notes.ts` does sticky notes (not saved with the circuit), `picture.ts` downloads the circuit and its notes as a PNG, `main.ts` runs the interface, `examples.ts` loads the example circuits |
+| `circuit-lab/circuits/` | Saved circuits, one file each. `examples/` holds the numbered, read-only examples (Ex1, Ex2...). `custom/` holds the ones I make with Add New and Save |
+| `circuit-lab/server/` | Lets the app save circuits as files while it is running |
+| `circuit-lab/tests/` | Automated tests for the circuit math, wire drawing and saving circuits |
+| `circuit-lab/sounds/` | Computer-generated electricity sounds (mains hum and electric arc). Not used by the app yet |
+| `notes/` | My learning notes, one file per topic. Claude writes the questions, I write the answers |
+| `.claude/` | Settings for Claude, including how to start Circuit Lab in the Browser pane |
+
+Run these from this folder:
+
+```
+npm --prefix circuit-lab run dev         start the app
+npm --prefix circuit-lab test            run the tests
+npm --prefix circuit-lab run typecheck   check the types
+```
+
+Circuit Lab's limits are simplified for teaching. Use real datasheets for anything about real parts.
+
+## How to help me
+
+- Teach, don't just hand over answers. Let me predict a result first, then check it.
+- Before I touch real electronics, go over safety: unplug before rewiring, never short red to brown,
+  and never put a multimeter in amps mode across a power source.
+- After a session, help me write notes: what I expected, what happened, what I got wrong, and what I still want to know.
+  Keep the failures, because they are the best part of the article.
+- Be open in anything published about where AI helped, and check key facts against datasheets or my own measurements.

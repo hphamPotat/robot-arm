@@ -1,0 +1,10 @@
+# Claude settings
+.claude/
+CLAUDE.local.md
+
+# Installed packages and build output
+node_modules/
+dist/
+
+# Temporary files Word makes while a document is open
+~$*

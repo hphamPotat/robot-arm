@@ -1,0 +1,84 @@
+{
+  "name": "Ex1 - Light an LED",
+  "parts": [
+    {
+      "id": "bat",
+      "type": "battery9",
+      "x": 0,
+      "y": 4,
+      "rot": 0,
+      "value": 9
+    },
+    {
+      "id": "sw",
+      "type": "switch",
+      "x": -5,
+      "y": 0,
+      "rot": 0,
+      "value": 0,
+      "closed": false
+    },
+    {
+      "id": "r",
+      "type": "resistor",
+      "x": 0,
+      "y": 0,
+      "rot": 0,
+      "value": 470
+    },
+    {
+      "id": "led",
+      "type": "led",
+      "x": 5,
+      "y": 0,
+      "rot": 0,
+      "value": 0
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "part": "bat",
+        "pin": 0
+      },
+      "b": {
+        "part": "sw",
+        "pin": 0
+      }
+    },
+    {
+      "id": "w2",
+      "a": {
+        "part": "sw",
+        "pin": 1
+      },
+      "b": {
+        "part": "r",
+        "pin": 0
+      }
+    },
+    {
+      "id": "w3",
+      "a": {
+        "part": "r",
+        "pin": 1
+      },
+      "b": {
+        "part": "led",
+        "pin": 0
+      }
+    },
+    {
+      "id": "w4",
+      "a": {
+        "part": "led",
+        "pin": 1
+      },
+      "b": {
+        "part": "bat",
+        "pin": 1
+      }
+    }
+  ]
+}

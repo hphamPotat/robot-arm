@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Circuit Lab</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23204b43'/><path d='M18 4 8 18h7l-1 10 10-14h-7z' fill='%23ff9a3d'/></svg>" />
+  </head>
+  <body>
+    <header>
+      <h1>Circuit Lab</h1>
+      <select id="circuits" aria-label="Open a circuit"></select>
+      <div class="tools">
+        <button id="new" type="button">Add New</button>
+        <button id="save" type="button">Save</button>
+        <button id="undo" type="button">Undo</button>
+        <button id="redo" type="button">Redo</button>
+        <button id="fit" type="button">Fit view</button>
+        <button id="clear" type="button">Clear</button>
+        <button id="picture" type="button" title="Download a picture of the circuit and its sticky notes">Save picture</button>
+        <button id="sound" type="button" aria-pressed="true">Sound on</button>
+        <button id="formulas-button" type="button" aria-expanded="false" aria-controls="formulas">Formulas</button>
+      </div>
+      <button id="power" type="button" aria-pressed="false"><span class="lamp"></span><span id="power-label">Turn power on</span></button>
+    </header>
+    <main>
+      <nav id="shelf" aria-label="Parts"></nav>
+      <section id="bench" aria-label="Circuit board">
+        <svg id="board" role="application" aria-label="Drawing area"></svg>
+        <div id="sticky"></div>
+        <canvas id="effects" aria-hidden="true"></canvas>
+        <p id="hint"></p>
+        <div id="toast" role="status"></div>
+        <section id="formulas" aria-labelledby="formulas-title" tabindex="0" hidden>
+          <button id="formulas-close" type="button" aria-label="Close formulas">✕</button>
+          <h2 id="formulas-title">Formulas</h2>
+          <p><b>V</b> is voltage in volts, the push. <b>I</b> is current in amps, the flow. <b>R</b> is resistance in ohms (Ω), how hard it is to flow. <b>P</b> is power in watts.</p>
+
+          <h3>Ohm's law</h3>
+          <dl>
+            <div><dt>Find current</dt><dd>I = V / R</dd></div>
+            <div><dt>Find voltage</dt><dd>V = I × R</dd></div>
+            <div><dt>Find resistance</dt><dd>R = V / I</dd></div>
+            <div><dt>Find power</dt><dd>P = V × I</dd></div>
+          </dl>
+          <p class="muted">For one resistor, use the voltage across that resistor. Answers come out in amps: 0.02 A is 20 mA.</p>
+
+          <h3>In a line (series)</h3>
+          <svg viewBox="0 0 260 62" role="img" aria-label="Two resistors one after the other on a single path">
+            <path d="M8 31H252" /><rect x="50" y="20" width="56" height="22" rx="3" /><rect x="154" y="20" width="56" height="22" rx="3" />
+            <text x="78" y="36">R1</text><text x="182" y="36">R2</text>
+          </svg>
+          <p>There is only one path, so the <b>current is the same</b> everywhere and the <b>voltage is shared</b>.</p>
+          <dl>
+            <div><dt>Total resistance</dt><dd>R = R1 + R2</dd></div>
+            <div><dt>Current</dt><dd>I = V / (R1 + R2)</dd></div>
+            <div><dt>Volts across R1</dt><dd>V1 = I × R1</dd></div>
+            <div><dt>Volts add up</dt><dd>V = V1 + V2</dd></div>
+          </dl>
+          <p class="example"><b>Example:</b> 6 V with 100 Ω and 200 Ω. Total is 300 Ω, so I = 6 / 300 = 0.02 A (20 mA). R1 gets 2 V and R2 gets 4 V.</p>
+
+          <h3>Side by side (parallel)</h3>
+          <svg viewBox="0 0 260 92" role="img" aria-label="Two resistors on separate branches between the same two points">
+            <path d="M8 46H50M210 46H252M50 20V72H210V20Z" /><rect x="102" y="9" width="56" height="22" rx="3" /><rect x="102" y="61" width="56" height="22" rx="3" />
+            <circle cx="50" cy="46" r="4" /><circle cx="210" cy="46" r="4" />
+            <text x="130" y="25">R1</text><text x="130" y="77">R2</text>
+          </svg>
+          <p>Each branch connects to the same two points, so the <b>voltage is the same</b> across each and the <b>current splits</b>.</p>
+          <dl>
+            <div><dt>Current in R1</dt><dd>I1 = V / R1</dd></div>
+            <div><dt>Current in R2</dt><dd>I2 = V / R2</dd></div>
+            <div><dt>Total current</dt><dd>I = I1 + I2</dd></div>
+            <div><dt>Total resistance</dt><dd>1/R = 1/R1 + 1/R2</dd></div>
+          </dl>
+          <p class="example"><b>Example:</b> the same 6 V, 100 Ω and 200 Ω. I1 = 0.06 A and I2 = 0.03 A, so the total is 0.09 A (90 mA). Total resistance is about 67 Ω, less than either one, because the current has two paths.</p>
+
+          <h3>Series and parallel are opposites</h3>
+          <p>These work for any number of parts. The "n" means "keep going to the last one".</p>
+          <p><b>In series, the current is the same</b> through every part, and the voltages add up:</p>
+          <dl>
+            <div><dt>Same current</dt><dd>I = I1 = I2 = … = In</dd></div>
+            <div><dt>Total voltage</dt><dd>V = V1 + V2 + … + Vn</dd></div>
+          </dl>
+          <p><b>In parallel, the voltage is the same</b> across every branch, and the currents add up:</p>
+          <dl>
+            <div><dt>Same voltage</dt><dd>V = V1 = V2 = … = Vn</dd></div>
+            <div><dt>Total current</dt><dd>I = I1 + I2 + … + In</dd></div>
+          </dl>
+
+          <h3>An LED and a resistor in a line</h3>
+          <dl><div><dt>Current</dt><dd>I = (V − V<sub>LED</sub>) / R</dd></div></dl>
+          <p class="muted">An LED doesn't follow Ohm's law. It uses up a roughly fixed voltage, about 2 V for a red one, and the resistor gets the rest.</p>
+
+          <h3>Predict, then check</h3>
+          <p>You connect two 100 Ω resistors to 6 V. What total current flows if they are in a line? And side by side?</p>
+          <details><summary>Show the answer</summary><p>In a line: 6 / 200 = 0.03 A (30 mA). Side by side: 0.06 + 0.06 = 0.12 A (120 mA), four times as much. Build both to check.</p></details>
+        </section>
+      </section>
+      <aside id="panel" aria-label="Details"></aside>
+    </main>
+    <dialog id="new-dialog" aria-labelledby="new-title">
+      <form method="dialog">
+        <h2 id="new-title">New circuit</h2>
+        <label for="new-name">Name</label>
+        <input id="new-name" type="text" maxlength="60" autocomplete="off" placeholder="5 V LED test" />
+        <p id="new-error" role="alert"></p>
+        <label id="new-copy-row" class="check"><input id="new-copy" type="checkbox" /> Start with a copy of what is on the mat</label>
+        <div class="buttons"><button type="button" id="new-cancel">Cancel</button><button type="submit" class="main">Create</button></div>
+      </form>
+    </dialog>
+    <dialog id="leave-dialog" aria-labelledby="leave-title">
+      <form method="dialog">
+        <h2 id="leave-title">Leave without saving?</h2>
+        <p id="leave-text"></p>
+        <div class="buttons"><button value="cancel">Cancel</button><button value="discard">Discard changes</button><button value="save" id="leave-save" class="main">Save</button></div>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

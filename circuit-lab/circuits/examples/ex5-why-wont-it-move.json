@@ -1,0 +1,64 @@
+{
+  "name": "Ex5 - Puzzle: why won't it move?",
+  "parts": [
+    {
+      "id": "board",
+      "type": "board",
+      "x": -6,
+      "y": 3,
+      "rot": 0,
+      "value": 5
+    },
+    {
+      "id": "ps",
+      "type": "supply",
+      "x": -6,
+      "y": -4,
+      "rot": 0,
+      "value": 5
+    },
+    {
+      "id": "s",
+      "type": "servo",
+      "x": 5,
+      "y": 0,
+      "rot": 0,
+      "value": 20
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "part": "ps",
+        "pin": 0
+      },
+      "b": {
+        "part": "s",
+        "pin": 1
+      }
+    },
+    {
+      "id": "w2",
+      "a": {
+        "part": "ps",
+        "pin": 1
+      },
+      "b": {
+        "part": "s",
+        "pin": 0
+      }
+    },
+    {
+      "id": "w3",
+      "a": {
+        "part": "board",
+        "pin": 2
+      },
+      "b": {
+        "part": "s",
+        "pin": 2
+      }
+    }
+  ]
+}
