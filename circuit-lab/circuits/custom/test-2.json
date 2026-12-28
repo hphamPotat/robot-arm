@@ -1,0 +1,171 @@
+{
+  "name": "Test 2",
+  "parts": [
+    {
+      "id": "p81ef6a66",
+      "type": "supply",
+      "x": -6,
+      "y": 1,
+      "rot": 0,
+      "value": 5
+    },
+    {
+      "id": "p7f540c14",
+      "type": "resistor",
+      "x": -6,
+      "y": -8,
+      "rot": 0,
+      "value": 100
+    },
+    {
+      "id": "p58c6dc71",
+      "type": "resistor",
+      "x": -6,
+      "y": -4,
+      "rot": 0,
+      "value": 330
+    },
+    {
+      "id": "pfe63398a",
+      "type": "led",
+      "x": 3,
+      "y": -6,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "p6064de06",
+      "type": "junction",
+      "x": -10,
+      "y": -6,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "p46c1552f",
+      "type": "junction",
+      "x": -4,
+      "y": -6,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "p240489bc",
+      "type": "junction",
+      "x": 9,
+      "y": 1,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "pe58bc40d",
+      "type": "switch",
+      "x": -18,
+      "y": -6,
+      "rot": 0,
+      "value": 0,
+      "closed": false
+    }
+  ],
+  "wires": [
+    {
+      "id": "p8330209e",
+      "a": {
+        "part": "p6064de06",
+        "pin": 0
+      },
+      "b": {
+        "part": "p7f540c14",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p513752ec",
+      "a": {
+        "part": "p6064de06",
+        "pin": 0
+      },
+      "b": {
+        "part": "p58c6dc71",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pac6a07da",
+      "a": {
+        "part": "p7f540c14",
+        "pin": 1
+      },
+      "b": {
+        "part": "p46c1552f",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p36191972",
+      "a": {
+        "part": "p46c1552f",
+        "pin": 0
+      },
+      "b": {
+        "part": "p58c6dc71",
+        "pin": 1
+      }
+    },
+    {
+      "id": "pb702309e",
+      "a": {
+        "part": "p46c1552f",
+        "pin": 0
+      },
+      "b": {
+        "part": "pfe63398a",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p4b658505",
+      "a": {
+        "part": "pfe63398a",
+        "pin": 1
+      },
+      "b": {
+        "part": "p240489bc",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pdd219ae1",
+      "a": {
+        "part": "p81ef6a66",
+        "pin": 1
+      },
+      "b": {
+        "part": "p240489bc",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pf8b32650",
+      "a": {
+        "part": "p81ef6a66",
+        "pin": 0
+      },
+      "b": {
+        "part": "pe58bc40d",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p6341adba",
+      "a": {
+        "part": "pe58bc40d",
+        "pin": 1
+      },
+      "b": {
+        "part": "p6064de06",
+        "pin": 0
+      }
+    }
+  ]
+}

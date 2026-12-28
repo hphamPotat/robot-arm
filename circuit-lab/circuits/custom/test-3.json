@@ -1,0 +1,65 @@
+{
+  "name": "Test 3",
+  "parts": [
+    {
+      "id": "pbb88d1c1",
+      "type": "supply",
+      "x": -9,
+      "y": 2,
+      "rot": 0,
+      "value": 5
+    },
+    {
+      "id": "p2ebe1103",
+      "type": "resistor",
+      "x": -4,
+      "y": -5,
+      "rot": 0,
+      "value": 50
+    },
+    {
+      "id": "p538ad62e",
+      "type": "switch",
+      "x": -13,
+      "y": -5,
+      "rot": 0,
+      "value": 0,
+      "closed": true
+    }
+  ],
+  "wires": [
+    {
+      "id": "p4cba3b39",
+      "a": {
+        "part": "pbb88d1c1",
+        "pin": 0
+      },
+      "b": {
+        "part": "p538ad62e",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p4d5f3167",
+      "a": {
+        "part": "p538ad62e",
+        "pin": 1
+      },
+      "b": {
+        "part": "p2ebe1103",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p29334f94",
+      "a": {
+        "part": "p2ebe1103",
+        "pin": 1
+      },
+      "b": {
+        "part": "pbb88d1c1",
+        "pin": 1
+      }
+    }
+  ]
+}

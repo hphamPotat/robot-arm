@@ -141,7 +141,7 @@ function animate(dt: number): void {
     const r = sim?.readings.get(p.id);
     const live = (name: string) => el.querySelector<SVGElement>(`[data-live="${name}"]`);
     const alive = !!r && !p.broken;
-    el.classList.toggle("hot", !p.broken && (sim?.heat.get(p.id) ?? 0) > 0.15);
+    el.classList.toggle("hot", !p.broken && ((sim?.heat.get(p.id) ?? 0) > 0.15 || !!sim?.damaged.has(p.id)));
     const glow = (n: number) => live("glow")?.setAttribute("opacity", n.toFixed(2));
     switch (p.type) {
       case "led": glow(alive ? Math.min(0.65, Math.sqrt(Math.max(0, r.amps) / 0.02) * 0.5) : 0); break;
@@ -164,7 +164,9 @@ function animate(dt: number): void {
         const on = alive && sim!.moving.has(p.id);
         const t = (spins.get(p.id) ?? 0) + (on ? dt : 0);
         spins.set(p.id, t);
-        live("horn")!.setAttribute("transform", `rotate(${Math.sin(t * (calm.matches ? 0.5 : 2)) * 60})`);
+        // A damaged servo keeps going, but it twitches.
+        const twitch = on && sim!.damaged.has(p.id) && !calm.matches ? (Math.random() - 0.5) * 30 : 0;
+        live("horn")!.setAttribute("transform", `rotate(${Math.sin(t * (calm.matches ? 0.5 : 2)) * 60 + twitch})`);
         break;
       }
       case "supply": live("setting")!.textContent = p.broken ? "" : `${p.value} V`; break;
@@ -215,12 +217,12 @@ function showPanel(): void {
       <div class="row">${wire.broken && !sim ? `<button type="button" data-do="repair">Replace it</button>` : ""}<button type="button" data-do="delete" ${sim ? "disabled" : ""}>Delete</button></div>`;
   } else {
     const broken = [...circuit.parts, ...circuit.wires].some((x) => x.broken);
-    panel.innerHTML = `${accidents.map((a) => `<section class="accident ${a.kind === "boom" ? "" : "gentle"}"><h2>${a.title}</h2><p>${a.why}</p><p><b>How to fix it:</b> ${a.fix}</p></section>`).join("")}
+    panel.innerHTML = `${accidents.map((a) => `<section class="accident ${a.kind === "boom" || a.kind === "damage" ? "" : "gentle"}"><h2>${a.title}</h2><p>${a.why}</p><p><b>How to fix it:</b> ${a.fix}</p></section>`).join("")}
       ${broken && !sim ? `<div class="row"><button type="button" data-do="repair-all">Replace everything that broke</button></div>` : ""}
       ${sim ? `<h3>What is happening</h3><div id="notes"></div>` : accidents.length ? "" : `<h2>How to use it</h2><ol>
         <li>Drag parts onto the green mat.</li><li>Drag from one round pin to another to add a wire. Let go on the mat to turn a corner.</li>
         <li>Turn the power on and see what happens.</li><li>Drag a sticky note onto anything you want to explain. Notes disappear when you open another circuit, so use Save picture to keep them.</li></ol>
-        <h3>Handy keys</h3><p class="muted">R rotates, Delete removes, Esc cancels a wire, arrow keys nudge. Scroll to zoom, and drag the mat to move around.</p>
+        <h3>Handy keys</h3><p class="muted">Ctrl+C copies the selected part and Ctrl+V pastes it at the mouse. R rotates, Delete or Backspace removes, Esc cancels a wire, arrow keys nudge. Scroll to zoom, and drag the mat to move around.</p>
         <p class="muted">Explosions only happen on screen. This page cannot affect your computer's hardware.</p>`}`;
   }
   updatePanel();
@@ -317,6 +319,41 @@ function remove(): void {
   });
   select(null);
 }
+/** The last part copied. It stays available after opening another circuit. */
+let copied: Part | null = null;
+function copyPart(): void {
+  const p = partOf(selected);
+  if (!p) {
+    if (selected) toast("Wires can't be copied. Drag from pin to pin to add one.");
+    return;
+  }
+  copied = { ...p };
+  // The copy is a fresh part, even if the original burned out or its button was being held down.
+  delete copied.broken;
+  if (copied.type === "button") copied.closed = false;
+  toast(`${PARTS[p.type].name} copied. Press Ctrl+V to paste it.`);
+}
+/** Half the width and height a part takes up on the mat, including its pins. */
+function reach(p: Part): [number, number] {
+  const { half, pins } = PARTS[p.type];
+  const w = Math.max(half[0], ...pins.map((q) => Math.abs(q.x))), h = Math.max(half[1], ...pins.map((q) => Math.abs(q.y)));
+  return p.rot % 2 ? [h, w] : [w, h];
+}
+/** Pastes at the mouse, or in the middle of the view when the mouse is off the mat, moving down past any part in the way. */
+function pastePart(): void {
+  if (!copied || drag || locked()) return;
+  const at = snap(board.matches(":hover") ? pointer : { x: view.x / GRID, y: view.y / GRID });
+  const part: Part = { ...copied, ...at, id: newId() };
+  const [w, h] = reach(part);
+  const blocked = () => circuit.parts.some((p) => {
+    const [pw, ph] = reach(p);
+    return Math.abs(p.x - part.x) <= w + pw && Math.abs(p.y - part.y) <= h + ph;
+  });
+  while (blocked()) part.y++;
+  pending = null;
+  change(() => circuit.parts.push(part));
+  select(part.id);
+}
 function repair(which: (x: Part | Wire) => boolean): void {
   change(() => [...circuit.parts, ...circuit.wires].filter(which).forEach((x) => delete x.broken));
   accidents = [];
@@ -377,6 +414,8 @@ function finishWire(ev: PointerEvent): void {
 board.addEventListener("pointerdown", (ev) => {
   if (ev.button > 1) return;
   board.setPointerCapture(ev.pointerId);
+  // Clicking the mat does not clear highlighted text by itself, and Ctrl+C would then copy that text, not the part.
+  getSelection()?.removeAllRanges();
   pointer = toGrid(ev);
   if (pending) return finishWire(ev);
   const pin = pinNear(pointer);
@@ -460,6 +499,11 @@ window.addEventListener("keydown", (ev) => {
     ev.preventDefault();
     return key === "y" || ev.shiftKey ? travel(future, past) : travel(past, future);
   }
+  if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey) {
+    // Highlighted text, such as a formula, is copied by the browser as usual.
+    if (key === "c" && getSelection()?.isCollapsed !== false) return copyPart();
+    if (key === "v") { ev.preventDefault(); return pastePart(); }
+  }
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const p = partOf(selected);
   const nudge = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[key];
@@ -485,8 +529,31 @@ function thumbnail(type: PartType): string {
 }
 {
   const groups = [...new Set(Object.values(PARTS).map((p) => p.group))];
-  shelf.innerHTML = groups.map((g) => `<h2>${g}</h2>${g === "Basics" ? `<button type="button" class="item" id="wire-tool" aria-pressed="false"><svg viewBox="-50 -30 100 60" aria-hidden="true"><path d="M-34 12H0V-12H34" stroke="#e9b44c" stroke-width="5" fill="none"/><circle cx="-34" cy="12" r="5" fill="#ffd9a8"/><circle cx="34" cy="-12" r="5" fill="#ffd9a8"/></svg>Wire</button><button type="button" class="item" data-type="note"><svg viewBox="-50 -30 100 60" aria-hidden="true">${NOTE_ICON}</svg>Sticky note</button>` : ""}
-    ${(Object.keys(PARTS) as PartType[]).filter((t) => PARTS[t].group === g).map((t) => `<button type="button" class="item" data-type="${t}">${thumbnail(t)}${PARTS[t].name}</button>`).join("")}`).join("");
+  shelf.innerHTML = groups.map((g) => `<section class="group" data-group="${g}"><h2><button type="button">${g}</button></h2><div class="items">${g === "Basics" ? `<button type="button" class="item" id="wire-tool" aria-pressed="false"><svg viewBox="-50 -30 100 60" aria-hidden="true"><path d="M-34 12H0V-12H34" stroke="#e9b44c" stroke-width="5" fill="none"/><circle cx="-34" cy="12" r="5" fill="#ffd9a8"/><circle cx="34" cy="-12" r="5" fill="#ffd9a8"/></svg>Wire</button><button type="button" class="item" data-type="note"><svg viewBox="-50 -30 100 60" aria-hidden="true">${NOTE_ICON}</svg>Sticky note</button>` : ""}
+    ${(Object.keys(PARTS) as PartType[]).filter((t) => PARTS[t].group === g).map((t) => `<button type="button" class="item" data-type="${t}">${thumbnail(t)}${PARTS[t].name}</button>`).join("")}</div></section>`).join("");
+}
+
+/** Panels and shelf groups that are minimized, remembered for next time. */
+const FOLDED = "circuit-lab-folded";
+const folded = new Set<string>();
+try {
+  const names = JSON.parse(localStorage.getItem(FOLDED) ?? "[]");
+  if (Array.isArray(names)) names.forEach((n) => folded.add(n));
+} catch { /* Private browsing or a damaged setting: show everything. */ }
+for (const box of document.querySelectorAll<HTMLElement>(".side, .group")) {
+  const name = box.dataset.group ?? box.id;
+  const button = box.querySelector<HTMLButtonElement>(box.dataset.group ? "h2 button" : ".fold")!;
+  const show = () => {
+    box.classList.toggle("folded", folded.has(name));
+    button.setAttribute("aria-expanded", String(!folded.has(name)));
+    button.title = `${folded.has(name) ? "Expand" : "Minimize"} ${button.textContent}`;
+  };
+  button.addEventListener("click", () => {
+    if (!folded.delete(name)) folded.add(name);
+    show();
+    try { localStorage.setItem(FOLDED, JSON.stringify([...folded])); } catch { /* Private browsing. */ }
+  });
+  show();
 }
 $("#wire-tool").addEventListener("click", () => {
   if (locked()) return;
@@ -588,6 +655,7 @@ function tick(now: number): void {
     for (const [id, heat] of sim.heat) {
       if (heat > 0.15 && heat < 1 && Math.random() < 0.25) { const q = screenPoint(id); effects.smoke(q.x, q.y); }
     }
+    for (const id of sim.damaged.keys()) if (Math.random() < 0.12) { const q = screenPoint(id); effects.smoke(q.x, q.y); }
     if (happened.length) {
       for (const e of happened) {
         const q = screenPoint(e.id);
@@ -597,6 +665,7 @@ function tick(now: number): void {
       accidents.push(...happened);
       save();
       select(null);
+      if (folded.has("right")) toast(`${happened[0].title}. Expand Details to see why.`);
     }
     animate(dt);
     if (now > nextText) { nextText = now + 150; updatePanel(); }

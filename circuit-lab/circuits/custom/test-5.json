@@ -1,0 +1,75 @@
+{
+  "name": "Test 5",
+  "parts": [
+    {
+      "id": "p6b5a5efc",
+      "type": "batteryAA",
+      "x": -9,
+      "y": 1,
+      "rot": 0,
+      "value": 1.5
+    },
+    {
+      "id": "p6ff65201",
+      "type": "batteryAA",
+      "x": -2,
+      "y": 1,
+      "rot": 0,
+      "value": 1.5
+    },
+    {
+      "id": "p02f9ed1f",
+      "type": "voltmeter",
+      "x": -11,
+      "y": 9,
+      "rot": 0,
+      "value": 0
+    }
+  ],
+  "wires": [
+    {
+      "id": "p4c132ed8",
+      "a": {
+        "part": "p6b5a5efc",
+        "pin": 0
+      },
+      "b": {
+        "part": "p6ff65201",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p668ef64d",
+      "a": {
+        "part": "p6ff65201",
+        "pin": 0
+      },
+      "b": {
+        "part": "p6b5a5efc",
+        "pin": 1
+      }
+    },
+    {
+      "id": "pe8b9074b",
+      "a": {
+        "part": "p02f9ed1f",
+        "pin": 1
+      },
+      "b": {
+        "part": "p6b5a5efc",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p6cec40e4",
+      "a": {
+        "part": "p02f9ed1f",
+        "pin": 0
+      },
+      "b": {
+        "part": "p6ff65201",
+        "pin": 0
+      }
+    }
+  ]
+}

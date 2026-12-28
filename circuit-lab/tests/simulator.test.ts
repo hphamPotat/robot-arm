@@ -116,6 +116,29 @@ describe("servos", () => {
     ["b.0", "s.1"], ["b.1", "s.0"], ["b.2", "s.2"]);
   it("runs one light servo from USB", () => expect(run(onUsb(0)).events).toEqual([]));
   it("trips USB when the servo works hard", () => expect(run(onUsb(100)).events[0].kind).toBe("trip"));
+  const groundedTo = (pin: number, volts = 5) => {
+    const c = example("ex5-why-wont-it-move");
+    c.parts.find((p) => p.id === "ps")!.value = volts;
+    c.wires.push({ id: "extra", a: { part: "board", pin: 1 }, b: { part: "ps", pin } });
+    return { c, ...run(c) };
+  };
+  it("is damaged but still moves when the board's GND is joined to the supply's +", () => {
+    const { c, sim, events } = groundedTo(0);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ id: "s", kind: "damage" });
+    expect(events[0].why).toMatch(/10 V/);
+    expect(sim.moving.has("s")).toBe(true);
+    expect(c.parts.some((p) => p.broken)).toBe(false);
+    expect(explain(c, sim).join()).toMatch(/being damaged/);
+  });
+  it("is not damaged when the grounds are joined at the supply's −", () => {
+    for (const volts of [5, 6]) {
+      const { sim, events } = groundedTo(1, volts);
+      expect(events).toEqual([]);
+      expect(sim.damaged.size).toBe(0);
+      expect(sim.moving.has("s")).toBe(true);
+    }
+  });
   it("burns when power is reversed or too high", () => {
     const wired = (v: number, plus: number) => run(circuit([part("p", "supply", v), part("s", "servo")],
       ["p.0", `s.${plus}`], ["p.1", `s.${1 - plus}`])).events[0];

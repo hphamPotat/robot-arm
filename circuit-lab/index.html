@@ -17,18 +17,21 @@
         <button id="redo" type="button">Redo</button>
         <button id="fit" type="button">Fit view</button>
         <button id="clear" type="button">Clear</button>
-        <button id="picture" type="button" title="Download a picture of the circuit and its sticky notes">Save picture</button>
         <button id="sound" type="button" aria-pressed="true">Sound on</button>
         <button id="formulas-button" type="button" aria-expanded="false" aria-controls="formulas">Formulas</button>
       </div>
       <button id="power" type="button" aria-pressed="false"><span class="lamp"></span><span id="power-label">Turn power on</span></button>
     </header>
     <main>
-      <nav id="shelf" aria-label="Parts"></nav>
+      <div class="side" id="left">
+        <button class="fold" type="button" aria-controls="shelf"><span>Parts</span></button>
+        <nav id="shelf" aria-label="Parts"></nav>
+      </div>
       <section id="bench" aria-label="Circuit board">
         <svg id="board" role="application" aria-label="Drawing area"></svg>
         <div id="sticky"></div>
         <canvas id="effects" aria-hidden="true"></canvas>
+        <button id="picture" type="button" title="Download a picture of the circuit and its sticky notes">Save picture</button>
         <p id="hint"></p>
         <div id="toast" role="status"></div>
         <section id="formulas" aria-labelledby="formulas-title" tabindex="0" hidden>
@@ -96,7 +99,10 @@
           <details><summary>Show the answer</summary><p>In a line: 6 / 200 = 0.03 A (30 mA). Side by side: 0.06 + 0.06 = 0.12 A (120 mA), four times as much. Build both to check.</p></details>
         </section>
       </section>
-      <aside id="panel" aria-label="Details"></aside>
+      <div class="side" id="right">
+        <button class="fold" type="button" aria-controls="panel"><span>Details</span></button>
+        <aside id="panel" aria-label="Details"></aside>
+      </div>
     </main>
     <dialog id="new-dialog" aria-labelledby="new-title">
       <form method="dialog">

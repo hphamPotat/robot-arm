@@ -11,7 +11,7 @@ import { PARTS, type Circuit, type Part, type PinRef } from "./parts";
 export interface Reading { volts: number; amps: number; watts: number; stress: number }
 export interface SimEvent {
   id: string;
-  kind: "boom" | "fuse" | "trip";
+  kind: "boom" | "fuse" | "trip" | "damage";
   title: string;
   why: string;
   fix: string;
@@ -22,6 +22,8 @@ interface Curve { drop: number; slope: number; series: number }
 
 const WIRE_OHMS = 0.01;
 const WIRE_MAX_AMPS = 10;
+/** A servo's signal input is made for about 5 V. Above this it is being damaged. */
+const SIGNAL_MAX_VOLTS = 7;
 const LEAK = 1e-9;
 const LED: Curve = { drop: 2, slope: 0.1, series: 8 };
 const DIODE: Curve = { drop: 0.7, slope: 0.05, series: 0.1 };
@@ -71,11 +73,15 @@ export class Simulator {
   tripped = new Set<string>();
   /** Servos currently receiving power and a usable signal. */
   moving = new Set<string>();
+  /** Servos hurt by too many volts on the signal wire, and how many. They can still move. */
+  damaged = new Map<string, number>();
   time = 0;
 
   private index = new Map<string, number>();
   private volts: Float64Array = new Float64Array(0);
   private charge = new Map<string, number>();
+  /** Seconds each servo has had too many volts on its signal wire. */
+  private strain = new Map<string, number>();
 
   constructor(private circuit: Circuit) {
     for (const p of circuit.parts)
@@ -195,8 +201,19 @@ export class Simulator {
       this.readings.set(p.id, { ...main, watts, stress });
       if (p.type === "capacitor") this.charge.set(p.id, main.volts);
       if (p.type === "servo") {
-        const alive = !p.broken && main.volts > 4 && (f[1]?.volts ?? 0) > 2.5;
+        const signal = p.broken ? 0 : f[1]?.volts ?? 0;
+        const alive = !p.broken && main.volts > 4 && signal > 2.5;
         if (alive) this.moving.add(p.id); else this.moving.delete(p.id);
+        const strain = signal > SIGNAL_MAX_VOLTS ? (this.strain.get(p.id) ?? 0) + dt : 0;
+        this.strain.set(p.id, strain);
+        if (strain > 0.7 && !this.damaged.has(p.id)) {
+          this.damaged.set(p.id, signal);
+          events.push({
+            id: p.id, kind: "damage", title: "The servo is being damaged",
+            why: `Its signal wire is at ${signal.toFixed(0)} V compared with its brown wire, but it is made for about 5 V.${alive ? " It still moves for now, so moving does not prove the wiring is right." : ""}`,
+            fix: "Join the board's GND to the supply's − or the servo's brown wire, never to +.",
+          });
+        }
       }
       if (this.warm(p.id, stress, dt)) events.push(this.fail(p, f));
     }
@@ -323,6 +340,7 @@ export function explain(circuit: Circuit, sim: Simulator): string[] {
     if (p.type === "servo" && r.volts > 1 && r.volts < 4) notes.push(`A servo only gets ${r.volts.toFixed(1)} V. It needs at least 4.5 V.`);
     if (p.type === "servo" && r.volts >= 4 && !sim.moving.has(p.id))
       notes.push("A servo has power but no signal. Connect orange to pin ~9, and make sure the servo and the board share a ground.");
+    if (sim.damaged.has(p.id)) notes.push("A servo is being damaged by too many volts on its signal wire. A real one could twitch, stop listening or fail later.");
     if (p.type === "ammeter" && Math.abs(r.amps) < 1e-6) notes.push("An ammeter reads zero. It has to be part of a complete loop.");
   }
   const flowing = sources.some((s) => Math.abs(sim.readings.get(s.id)?.amps ?? 0) > 1e-5);

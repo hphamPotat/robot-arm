@@ -4,7 +4,7 @@
     {
       "id": "pe80e6b0c",
       "type": "led",
-      "x": -1,
+      "x": -4,
       "y": -7,
       "rot": 0,
       "value": 0
@@ -32,7 +32,7 @@
       "y": -7,
       "rot": 0,
       "value": 0,
-      "closed": false
+      "closed": true
     },
     {
       "id": "p3e9c425b",
@@ -45,24 +45,37 @@
     {
       "id": "p4e72b66d",
       "type": "resistor",
-      "x": -13,
+      "x": -16,
       "y": -7,
       "rot": 0,
-      "value": 300
+      "value": 5
+    },
+    {
+      "id": "p7d8f8f41",
+      "type": "ammeter",
+      "x": -10,
+      "y": -7,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "pf23dc7d9",
+      "type": "junction",
+      "x": -20,
+      "y": -7,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "p8b21181c",
+      "type": "junction",
+      "x": 3,
+      "y": -7,
+      "rot": 0,
+      "value": 0
     }
   ],
   "wires": [
-    {
-      "id": "p2307b992",
-      "a": {
-        "part": "pe80e6b0c",
-        "pin": 1
-      },
-      "b": {
-        "part": "pb8200063",
-        "pin": 0
-      }
-    },
     {
       "id": "p18a9dcfb",
       "a": {
@@ -97,10 +110,21 @@
       }
     },
     {
-      "id": "pdd2748b1",
+      "id": "pd4a18bc6",
       "a": {
         "part": "p4321de8a",
         "pin": 1
+      },
+      "b": {
+        "part": "pf23dc7d9",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p3e18bbc8",
+      "a": {
+        "part": "pf23dc7d9",
+        "pin": 0
       },
       "b": {
         "part": "p4e72b66d",
@@ -108,9 +132,42 @@
       }
     },
     {
-      "id": "pd833efab",
+      "id": "p95785f4e",
+      "a": {
+        "part": "pe80e6b0c",
+        "pin": 1
+      },
+      "b": {
+        "part": "p8b21181c",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p06d43915",
+      "a": {
+        "part": "p8b21181c",
+        "pin": 0
+      },
+      "b": {
+        "part": "pb8200063",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p40c5d5fc",
       "a": {
         "part": "p4e72b66d",
+        "pin": 1
+      },
+      "b": {
+        "part": "p7d8f8f41",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pd89aa7b4",
+      "a": {
+        "part": "p7d8f8f41",
         "pin": 1
       },
       "b": {

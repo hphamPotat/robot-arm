@@ -134,7 +134,7 @@ export const PARTS: Record<PartType, PartSpec> = {
     half: [2.6, 1.6], value: 20,
     edit: { label: "Weight it is lifting", unit: "%", min: 0, max: 100, step: 5 },
     about: "Motor, gears and position sensor in one box. It needs power, ground and a signal from pin ~9.",
-    limit: "Needs 4.5 to 6 V. Burns above 7 V or if red and brown are swapped.",
+    limit: "Needs 4.5 to 6 V. Burns above 7 V or if red and brown are swapped. More than 7 V on the signal wire damages it.",
   },
   buzzer: {
     name: "Buzzer", group: "Things that do something", pins: two("+", "−"), half: [1, 1], value: 0,

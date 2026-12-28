@@ -1,0 +1,84 @@
+{
+  "name": "Test 4",
+  "parts": [
+    {
+      "id": "p12ef6c3b",
+      "type": "supply",
+      "x": -18,
+      "y": 2,
+      "rot": 0,
+      "value": 5
+    },
+    {
+      "id": "p2f78d941",
+      "type": "resistor",
+      "x": -18,
+      "y": -4,
+      "rot": 0,
+      "value": 100
+    },
+    {
+      "id": "p1da9db8e",
+      "type": "resistor",
+      "x": -9,
+      "y": -4,
+      "rot": 0,
+      "value": 50
+    },
+    {
+      "id": "pdd157e8b",
+      "type": "switch",
+      "x": -26,
+      "y": -4,
+      "rot": 0,
+      "value": 0,
+      "closed": false
+    }
+  ],
+  "wires": [
+    {
+      "id": "pa44c1a6f",
+      "a": {
+        "part": "pdd157e8b",
+        "pin": 0
+      },
+      "b": {
+        "part": "p12ef6c3b",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p03d1b02c",
+      "a": {
+        "part": "pdd157e8b",
+        "pin": 1
+      },
+      "b": {
+        "part": "p2f78d941",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pe3977350",
+      "a": {
+        "part": "p2f78d941",
+        "pin": 1
+      },
+      "b": {
+        "part": "p1da9db8e",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pdcf81a8f",
+      "a": {
+        "part": "p1da9db8e",
+        "pin": 1
+      },
+      "b": {
+        "part": "p12ef6c3b",
+        "pin": 1
+      }
+    }
+  ]
+}
