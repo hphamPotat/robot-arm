@@ -1,0 +1,190 @@
+{
+  "title": "Stage 1: Electricity",
+  "description": "Ohm's law, LEDs, series and parallel, meters, watts, shared ground and fuses. Have paper and a calculator ready.",
+  "minutes": 15,
+  "questions": [
+    {
+      "id": "supply-label",
+      "topic": "Volts, amps, ohms",
+      "question": "A power supply is labelled 5 V, 3 A. The only thing you plug into it is a small sensor that needs 5 V and draws 0.02 A. How much current flows?",
+      "options": ["3 A, because that is what the supply puts out", "0.02 A, because the sensor decides", "1.51 A, halfway between the two", "3 A at first, then it settles at 0.02 A"],
+      "answer": 1,
+      "why": "The supply sets the volts. What you connect decides the amps. The 3 A is only the most the supply can safely give.",
+      "remember": "An amp rating is a limit, not the amount that flows. A bigger amp rating on a supply is spare capacity."
+    },
+    {
+      "id": "led-current",
+      "topic": "LEDs",
+      "question": "A green LED that uses about 3 V is in a loop with a 450 Ω resistor. About how much current flows?",
+      "diagram": "12V+ ── 450 Ω ── green LED ── back to 12V−",
+      "options": ["6.7 mA", "20 mA", "26.7 mA", "33 mA"],
+      "answer": 1,
+      "why": "The LED uses 3 V, so the resistor gets 12 − 3 = 9 V. Then 9 ÷ 450 = 0.02 A, or 20 mA. Using the full 12 V gives 26.7 mA, which forgets the LED's share.",
+      "remember": "Ohm's law needs the volts and ohms of the same part. Subtract the LED's volts first, then divide by the resistor."
+    },
+    {
+      "id": "easy-path",
+      "topic": "Series and parallel",
+      "question": "A 60 Ω part and a 20 Ω part are side by side (in parallel) across a 6 V supply. What does the current do?",
+      "options": ["All of it takes the 20 Ω path, because that is easier", "It splits evenly, 0.2 A in each", "0.3 A goes through the 60 Ω and 0.1 A through the 20 Ω", "0.1 A goes through the 60 Ω and 0.3 A through the 20 Ω"],
+      "answer": 3,
+      "why": "Both parts get the full 6 V. So 6 ÷ 60 = 0.1 A and 6 ÷ 20 = 0.3 A. The easier path gets more current, but the other path still gets its own.",
+      "remember": "In parallel, every path gets the same volts. Current uses all the paths, with more in the ones with fewer ohms."
+    },
+    {
+      "id": "ammeter-bypass",
+      "topic": "Meters and short circuits",
+      "question": "An LED loop is working fine. You touch an ammeter's two probes to the two ends of the LED's resistor, and the LED pops. Why?",
+      "options": ["The ammeter added its own current to the loop", "The ammeter made the LED run backwards", "The ammeter gave the current a way around the resistor", "The ammeter's high resistance pushed extra volts onto the LED"],
+      "answer": 2,
+      "why": "An ammeter has almost no resistance, so it acts like plain wire. Placed across the resistor, it bypasses it, and nothing is left to limit the LED's current.",
+      "remember": "An ammeter goes in the loop, so the current passes through it. Across a part, it acts like a wire that bypasses it."
+    },
+    {
+      "id": "double-current",
+      "topic": "Watts and heat",
+      "question": "A shoulder motor's cable has 0.4 Ω of resistance and carries 0.5 A. The arm lifts something heavy and the current doubles to 1 A. What happens to the heat in the cable?",
+      "options": ["It goes from 0.1 W to 0.2 W", "It goes from 0.1 W to 0.4 W", "It goes from 0.2 W to 0.4 W", "It stays at 0.1 W, because the cable is the same"],
+      "answer": 1,
+      "why": "Heat is P = I² × R. Before: 0.5 × 0.5 × 0.4 = 0.1 W. After: 1 × 1 × 0.4 = 0.4 W. Double the current makes four times the heat.",
+      "remember": "Heat in a wire follows the current squared: 2 times the amps is 4 times the heat, and 3 times is 9 times."
+    },
+    {
+      "id": "missing-ground",
+      "topic": "Shared ground",
+      "question": "Your Arduino runs from your laptop's USB. A servo gets its power from a separate battery pack, and its signal wire goes to the Arduino. It has power but ignores every command. Which wire is missing?",
+      "options": ["Arduino 5V to the battery pack's +", "Arduino GND to the battery pack's +", "A second signal wire to the servo", "Arduino GND to the battery pack's −"],
+      "answer": 3,
+      "why": "The signal needs a way back to the Arduino, and both sides must agree on what 0 V is. Joining the two negative ends does both.",
+      "remember": "Two sources working together need their negatives joined (− to −). Leave their positives apart."
+    },
+    {
+      "id": "pick-resistor",
+      "topic": "LEDs",
+      "question": "You want a red status light on the arm: a 6 V supply, a 2 V LED, and 8 mA through it. Which resistor do you need?",
+      "options": ["500 Ω", "250 Ω", "750 Ω", "32 Ω"],
+      "answer": 0,
+      "why": "The resistor gets 6 − 2 = 4 V. Then 4 ÷ 0.008 = 500 Ω. The 750 Ω answer uses all 6 V, and 250 Ω uses the LED's 2 V.",
+      "remember": "To choose an LED's resistor: R = (supply volts − LED volts) ÷ the amps you want. Turn mA into A first."
+    },
+    {
+      "id": "joined-current",
+      "topic": "Series and parallel",
+      "question": "Two resistors are side by side, and then their paths join and go through one LED. An ammeter shows 7 mA in resistor A and 4 mA in resistor B. How much current goes through the LED?",
+      "diagram": "      ┌── A (7 mA) ──┐\n + ───┤              ├── LED ── −\n      └── B (4 mA) ──┘",
+      "options": ["3 mA", "5.5 mA", "11 mA", "7 mA"],
+      "answer": 2,
+      "why": "All the current from both paths has to go through the LED, so it gets 7 + 4 = 11 mA.",
+      "remember": "Where paths join, currents add up. Whatever flows into a joint must flow out of it."
+    },
+    {
+      "id": "fuse-count",
+      "topic": "Fuses and motors",
+      "question": "Three 40 Ω motors are in parallel on an 8 V supply, protected by one 1 A fuse. You then add three more of the same motor. What happens? (Treat the fuse as plain wire that melts above its rating.)",
+      "options": ["1 A flows before and after, and the fuse holds", "0.6 A becomes 1.2 A, and the fuse melts", "0.2 A flows before and after, and the fuse holds", "0.07 A drops even lower, and the fuse holds"],
+      "answer": 1,
+      "why": "Each motor gets 8 V, so it draws 8 ÷ 40 = 0.2 A. Three draw 0.6 A and six draw 1.2 A. That is above 1 A, so the fuse melts and all six stop.",
+      "remember": "Add up what every motor draws, then compare it with the fuse. The fuse's rating is never the current you calculate with."
+    },
+    {
+      "id": "battery-short",
+      "topic": "Meters and short circuits",
+      "question": "Four 1.5 V batteries sit end to end in a holder and run a motor with no trouble. Then a loose wire touches both end terminals of the holder, and the batteries get very hot. Why?",
+      "options": ["Together they make 6 V, more than each 1.5 V battery can take", "Batteries in series always overheat after a while", "The wire has almost no resistance, so a huge current flows", "The wire reversed the batteries' + and − ends"],
+      "answer": 2,
+      "why": "Stacking the batteries is fine, and they were working at 6 V. The wire gave the current a path with almost no ohms, and volts ÷ almost nothing is a huge current.",
+      "remember": "Before turning on, trace from + to −. If you pass only wires and sources, it is a short circuit. Too much current causes the damage, not the stacking."
+    },
+    {
+      "id": "bigger-resistor",
+      "topic": "LEDs",
+      "question": "An LED is glowing normally in a loop with a resistor. You swap the resistor for one with twice the ohms. What happens?",
+      "options": ["The current and the LED's volts both drop by about half", "The current stays the same and the LED's volts drop by half", "The current drops by about half and the LED's volts double", "The current drops by about half and the LED's volts barely change"],
+      "answer": 3,
+      "why": "The LED's volts are set mostly by the material in its chip, so they only dip slightly. The resistor keeps about the same volts but has twice the ohms, so about half the current flows.",
+      "remember": "An LED does not behave like a resistor. Its volts stay nearly fixed, and the resistor sets the current."
+    },
+    {
+      "id": "bad-connector",
+      "topic": "Series and parallel",
+      "question": "A damaged connector now has 10 Ω of resistance. It is in line with a motor that acts like 40 Ω, on a 10 V supply. How many volts reach the motor?",
+      "diagram": "10V+ ── connector (10 Ω) ── motor (40 Ω) ── back to 10V−",
+      "options": ["10 V", "8 V", "5 V", "2 V"],
+      "answer": 1,
+      "why": "In series the ohms add: 10 + 40 = 50 Ω, so 10 ÷ 50 = 0.2 A flows. The motor gets 0.2 × 40 = 8 V, and the connector wastes the other 2 V as heat.",
+      "remember": "In series, the current is the same everywhere and the volts are shared. More ohms takes more of the volts."
+    },
+    {
+      "id": "measure-volts",
+      "topic": "Meters and short circuits",
+      "question": "You want to check the voltage of a battery pack with a multimeter before connecting it to anything. What is the safe way?",
+      "options": ["Volts mode, with one probe on each end of the pack", "Amps mode on the 10A socket, with one probe on each end of the pack", "Amps mode on the mA socket, because the pack is small", "Ohms mode, with one probe on each end of the pack"],
+      "answer": 0,
+      "why": "In volts mode the meter has a very high resistance, so almost no current flows. In amps mode it acts like plain wire, so it would short the pack, whichever socket you use. Ohms mode is only for parts with no power.",
+      "remember": "Volts: across the part. Amps: in the loop, never across a source. Move the red probe back to the volts socket after measuring amps."
+    },
+    {
+      "id": "resistor-burns",
+      "topic": "Watts and heat",
+      "question": "A 150 Ω resistor rated for 0.25 W is the only part connected across a 9 V battery. Does it survive?",
+      "options": ["Yes, it only uses 0.06 W", "Yes, it uses exactly 0.25 W", "No, it uses about 0.54 W", "No, it uses about 9 W"],
+      "answer": 2,
+      "why": "The current is 9 ÷ 150 = 0.06 A. The power is 9 × 0.06 = 0.54 W, about twice the limit, so it burns. The 0.06 is amps, not watts.",
+      "remember": "For a resistor, find the amps, then multiply by its volts to get watts. Aim for half its rating or less."
+    },
+    {
+      "id": "stacked-sources",
+      "topic": "Shared ground",
+      "question": "By mistake, a 3.3 V board has its GND wired to the + of a 6 V supply. Its signal pin is on, so it is 3.3 V above the board's GND. How many volts are there between the signal pin and the supply's −?",
+      "options": ["2.7 V", "3.3 V", "6 V", "9.3 V"],
+      "answer": 3,
+      "why": "Joining the board's − (GND) to the supply's + stacks the two sources, like batteries end to end: 6 + 3.3 = 9.3 V. A part expecting a 3.3 V signal could be damaged.",
+      "remember": "− joined to + stacks the volts. − joined to − shares a ground, and each source keeps its own volts."
+    },
+    {
+      "id": "blue-led",
+      "topic": "LEDs",
+      "question": "Why does a blue LED need more volts than a red one?",
+      "options": ["Its electrons make a bigger energy drop inside the chip", "Its legs and wires have a higher resistance", "It always needs more current, and more current means more volts", "Its tinted case blocks light, so it has to work harder"],
+      "answer": 0,
+      "why": "The chip's material sets the size of the energy drop, called the band gap. Blue light carries more energy than red, so each electron needs a bigger drop, and that takes more volts.",
+      "remember": "The chip's material sets both the LED's colour and its volts: about 2 V for red and about 3 V for blue."
+    },
+    {
+      "id": "series-heat",
+      "topic": "Watts and heat",
+      "question": "A 30 Ω resistor and a 90 Ω resistor are in one loop, one after the other. Which one gets hotter?",
+      "options": ["The 30 Ω, because it lets more current through", "The 90 Ω, because the same current flows but it takes more volts", "Neither, because the same current means the same heat", "The 30 Ω, because it takes more of the volts"],
+      "answer": 1,
+      "why": "In series, both carry the same current. With P = I² × R, three times the ohms makes three times the heat. Side by side it would be the other way round, and the 30 Ω would be hotter.",
+      "remember": "Same current (series): the bigger resistor is hotter. Same volts (parallel): the smaller one is hotter."
+    },
+    {
+      "id": "electrons-energy",
+      "topic": "LEDs",
+      "question": "What has happened to the electrons that come out of a glowing LED?",
+      "options": ["Fewer come out, because some turned into light", "The same number come out, carrying less energy", "The same number come out, carrying the same energy", "None come out, because they stay in the holes"],
+      "answer": 1,
+      "why": "Electrons are not used up. They drop to a lower energy inside the chip, and that energy leaves as light and heat. The battery then gives them energy again.",
+      "remember": "A circuit uses up energy, not electrons. The current is the same going into a part and coming out."
+    },
+    {
+      "id": "unknown-led",
+      "topic": "LEDs",
+      "question": "You find an LED with no label. Its limit is 20 mA, but you don't know how many volts it uses. On an 8 V supply, which resistor keeps it at 20 mA or less even in the worst case?",
+      "options": ["220 Ω", "330 Ω", "390 Ω", "470 Ω"],
+      "answer": 3,
+      "why": "The worst case is an LED that uses 0 V, so the resistor gets all 8 V. You need at least 8 ÷ 0.02 = 400 Ω, and only 470 Ω is enough. The 330 Ω is only safe if your guess of about 2 V is right.",
+      "remember": "Worst-case check: pretend the LED uses 0 V. If the current is still under the limit, a wrong guess can't hurt it."
+    },
+    {
+      "id": "fuse-place",
+      "topic": "Fuses and motors",
+      "question": "Six motors share one supply. If the elbow motor jams and draws too much current, you want only that motor to be cut off. Where does its fuse go?",
+      "options": ["In the main line, right after the supply's +", "Across the elbow motor, from its + to its −", "In line with the elbow motor, on its own branch", "Across the supply, from its + to its −"],
+      "answer": 2,
+      "why": "On the elbow's own branch, only the elbow's current passes through the fuse. In the main line it would stop all six motors. Placed across a motor or the supply, a fuse is a short circuit.",
+      "remember": "A fuse protects only what is in series with it, so where you put it decides what gets cut off."
+    }
+  ]
+}

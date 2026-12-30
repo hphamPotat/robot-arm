@@ -20,12 +20,14 @@ https://www.instagram.com/reel/DhSk7GUAUOd/
 
 ## Where things stand
 
-Last updated: 2026-12-24
+Last updated: 2026-12-29
 
-- **Current stage: 1 (electricity).** No measurements done yet.
+- **Current stage: 1 (electricity).** The Circuit Lab part is done. No measurements on real parts yet.
+- `ROADMAP.md` has the checklist and target dates for every stage. Tick items off there as I finish them.
 - I don't have the cardboard robot or its parts with me, so I'm practising with circuits in Circuit Lab.
 - Still unknown: the model of my servos, and which board and shield I have. Ask me for a close-up photo once I have them.
-- **Next step:** in Circuit Lab, build a 5V supply + resistor + LED loop. Predict the current with (5V - 2V) / resistance, then compare.
+- `test-exam/` has a 15-minute test on stage 1's electricity. My scores are in `test-exam/results/`: read them to see what to review with me.
+- **Next step:** choose a multimeter and small parts for the first real measurements.
 
 ## Learning plan
 
@@ -58,14 +60,18 @@ Assembly guide: https://huggingface.co/docs/lerobot/so101
 | Path | Purpose |
 |---|---|
 | `CLAUDE.md` | This file: goal, plan, decisions and progress |
+| `ROADMAP.md` | Checklist, target dates and "done when" for each stage |
 | `circuit-lab/` | TypeScript web app for practising circuits. Drag in parts, wire them, turn on the power, and mistakes "blow up" on screen with an explanation |
-| `circuit-lab/src/` | The app's code. `parts.ts` defines the parts, `simulator.ts` does the circuit math, `draw.ts` draws parts and wires, `effects.ts` does explosions and sound, `notes.ts` does sticky notes (not saved with the circuit), `picture.ts` downloads the circuit and its notes as a PNG, `main.ts` runs the interface, `examples.ts` loads the example circuits |
-| `circuit-lab/circuits/` | Saved circuits, one file each. `examples/` holds the numbered, read-only examples (Ex1, Ex2...). `custom/` holds the ones I make with Add New and Save |
+| `circuit-lab/src/` | The app's code. `parts.ts` defines the parts, `simulator.ts` does the circuit math, `draw.ts` draws parts and wires, `group.ts` does box selection and copying groups, `effects.ts` does explosions and sound, `notes.ts` does sticky notes (not saved with the circuit), `picture.ts` downloads the circuit and its notes as a PNG, `resize.ts` makes the side panels resizable, `richtext.ts` does bold, italic and bullets in descriptions, `main.ts` runs the interface, `examples.ts` loads the example circuits |
+| `circuit-lab/circuits/` | Saved circuits, one file each. `examples/` holds the numbered, read-only examples (Ex1, Ex2...). `custom/` holds the ones I make with Add New and Save. Each has a name and an optional description, shown and edited under Details |
 | `circuit-lab/server/` | Lets the app save circuits as files while it is running |
-| `circuit-lab/tests/` | Automated tests for the circuit math, wire drawing and saving circuits |
+| `circuit-lab/tests/` | Automated tests for the circuit math, wire drawing, copying groups and saving circuits |
 | `circuit-lab/sounds/` | Computer-generated electricity sounds (mains hum and electric arc). Not used by the app yet |
+| `test-exam/` | TypeScript web app for timed multiple choice tests on any part of this project. Shows the score, what I got wrong and what to remember |
+| `test-exam/tests/` | The tests, one JSON file each (`01-electricity.json`...). `test-exam/README.md` explains how to add one. Use new numbers and situations, not ones from our chats |
+| `test-exam/results/` | One file for each finished attempt |
 | `notes/` | My learning notes, one file per topic. Claude writes the questions, I write the answers |
-| `.claude/` | Settings for Claude, including how to start Circuit Lab in the Browser pane |
+| `.claude/` | Settings for Claude, including how to start Circuit Lab and Test Exam in the Browser pane |
 
 Run these from this folder:
 
@@ -73,6 +79,7 @@ Run these from this folder:
 npm --prefix circuit-lab run dev         start the app
 npm --prefix circuit-lab test            run the tests
 npm --prefix circuit-lab run typecheck   check the types
+npm --prefix test-exam run dev           start the tests app (same test and typecheck commands too)
 ```
 
 Circuit Lab's limits are simplified for teaching. Use real datasheets for anything about real parts.

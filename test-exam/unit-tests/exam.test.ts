@@ -1,0 +1,75 @@
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { store } from "../server/results";
+import { byTopic, clock, problems, score, shuffled, type Exam } from "../src/exam";
+
+const TESTS = join(__dirname, "../tests");
+const load = (file: string): Exam => ({ id: file.replace(".json", ""), ...JSON.parse(readFileSync(join(TESTS, file), "utf8")) });
+
+describe("test files", () => {
+  it.each(readdirSync(TESTS))("%s has no mistakes", (file) => {
+    expect(file).toMatch(/^[a-z0-9-]+\.json$/);
+    expect(problems(load(file))).toEqual([]);
+  });
+
+  it("finds an answer that points at no option", () => {
+    const exam = load("01-electricity.json");
+    exam.questions[0].answer = 9;
+    expect(problems(exam)).toHaveLength(1);
+  });
+});
+
+describe("electricity answers, worked out again from the formulas", () => {
+  const exam = load("01-electricity.json");
+  const right = (id: string) => { const q = exam.questions.find((x) => x.id === id)!; return q.options[q.answer]; };
+  const say = (n: number) => String(Number(n.toPrecision(3)));
+
+  it.each<[string, string[]]>([
+    ["led-current", [`${say(((12 - 3) / 450) * 1000)} mA`]],
+    ["easy-path", [`${say(6 / 60)} A goes through the 60`, `${say(6 / 20)} A through the 20`]],
+    ["double-current", [`from ${say(0.5 ** 2 * 0.4)} W`, `to ${say(1 ** 2 * 0.4)} W`]],
+    ["pick-resistor", [`${say((6 - 2) / 0.008)} Ω`]],
+    ["joined-current", [`${7 + 4} mA`]],
+    ["fuse-count", [`${say(3 * (8 / 40))} A becomes ${say(6 * (8 / 40))} A`]],
+    ["bad-connector", [`${say((10 / (10 + 40)) * 40)} V`]],
+    ["resistor-burns", [`${say(9 ** 2 / 150)} W`]],
+    ["stacked-sources", [`${say(6 + 3.3)} V`]],
+  ])("%s", (id, parts) => { for (const part of parts) expect(right(id)).toContain(part); });
+
+  it("unknown-led: only one resistor passes the worst case", () => {
+    const q = exam.questions.find((x) => x.id === "unknown-led")!;
+    expect(q.options.filter((o) => 8 / parseFloat(o) <= 0.02)).toEqual([q.options[q.answer]]);
+  });
+});
+
+describe("marking", () => {
+  const q = { question: "?", options: ["a", "b"], answer: 1, why: "w", remember: "r" };
+  const exam: Exam = { id: "x", title: "X", description: "d", minutes: 1, questions: [{ ...q, id: "1", topic: "A" }, { ...q, id: "2", topic: "B" }, { ...q, id: "3", topic: "B" }] };
+
+  it("counts blanks as wrong and puts the weakest topic first", () => {
+    expect(score(exam, { 1: 1, 2: 0 })).toBe(1);
+    expect(byTopic(exam, { 1: 1, 2: 0 })).toEqual([{ topic: "B", right: 0, total: 2 }, { topic: "A", right: 1, total: 1 }]);
+  });
+  it("shuffles without losing options", () => expect(shuffled(5).sort()).toEqual([0, 1, 2, 3, 4]));
+  it("shows the time left", () => expect([900_000, 61_000, 9_001, -5].map(clock)).toEqual(["15:00", "1:01", "0:10", "0:00"]));
+});
+
+describe("saving results", () => {
+  let folder: string;
+  beforeEach(() => { folder = mkdtempSync(join(tmpdir(), "results-")); });
+  afterEach(() => rmSync(folder, { recursive: true }));
+  const result = { examId: "01-electricity", finishedAt: "2026-12-29T10:00:00.000Z", seconds: 600, score: 1, total: 2, answers: { a: 1 } };
+
+  it("saves results and lists the newest first, skipping broken files", () => {
+    const files = store(folder);
+    files.add(result);
+    files.add({ ...result, finishedAt: "2026-12-30T10:00:00.000Z" });
+    writeFileSync(join(folder, "broken.json"), "{");
+    expect(files.list().map((r) => r.finishedAt.slice(0, 10))).toEqual(["2026-12-30", "2026-12-29"]);
+  });
+  it("refuses a result that could write outside the folder", () => {
+    expect(() => store(folder).add({ ...result, examId: "../secret" })).toThrow("not a test result");
+  });
+});
