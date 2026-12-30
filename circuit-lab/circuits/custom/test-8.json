@@ -1,0 +1,244 @@
+{
+  "name": "Test 8",
+  "parts": [
+    {
+      "id": "p22229ea3",
+      "type": "fuse",
+      "x": -22,
+      "y": 16,
+      "rot": 0,
+      "value": 0.5
+    },
+    {
+      "id": "paa43559c",
+      "type": "voltmeter",
+      "x": -22,
+      "y": 13,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "pca8120d8",
+      "type": "voltmeter",
+      "x": -13,
+      "y": 8,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "p3fda68ab",
+      "type": "supply",
+      "x": -17,
+      "y": 20,
+      "rot": 0,
+      "value": 6
+    },
+    {
+      "id": "pce82aa5d",
+      "type": "voltmeter",
+      "x": -7,
+      "y": 19,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "p56794c6e",
+      "type": "voltmeter",
+      "x": -13,
+      "y": 29,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "pfd395bff",
+      "type": "motor",
+      "x": -13,
+      "y": 16,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "p78f5bbcf",
+      "type": "motor",
+      "x": -13,
+      "y": 12,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "p495ca9db",
+      "type": "motor",
+      "x": -13,
+      "y": 25,
+      "rot": 0,
+      "value": 0
+    }
+  ],
+  "wires": [
+    {
+      "id": "pc1b4eeb9",
+      "a": {
+        "part": "paa43559c",
+        "pin": 0
+      },
+      "b": {
+        "part": "p22229ea3",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p4087f02b",
+      "a": {
+        "part": "paa43559c",
+        "pin": 1
+      },
+      "b": {
+        "part": "p22229ea3",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p95bfde64",
+      "a": {
+        "part": "p3fda68ab",
+        "pin": 0
+      },
+      "b": {
+        "part": "p22229ea3",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p16cd9dab",
+      "a": {
+        "part": "p22229ea3",
+        "pin": 1
+      },
+      "b": {
+        "part": "p78f5bbcf",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p0f17f04c",
+      "a": {
+        "part": "p22229ea3",
+        "pin": 1
+      },
+      "b": {
+        "part": "pfd395bff",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p88e83168",
+      "a": {
+        "part": "p78f5bbcf",
+        "pin": 1
+      },
+      "b": {
+        "part": "p3fda68ab",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p332f55a2",
+      "a": {
+        "part": "pfd395bff",
+        "pin": 1
+      },
+      "b": {
+        "part": "p3fda68ab",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p34acff9c",
+      "a": {
+        "part": "p78f5bbcf",
+        "pin": 0
+      },
+      "b": {
+        "part": "pca8120d8",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p49abfbcd",
+      "a": {
+        "part": "pca8120d8",
+        "pin": 1
+      },
+      "b": {
+        "part": "p78f5bbcf",
+        "pin": 1
+      }
+    },
+    {
+      "id": "pd75ce157",
+      "a": {
+        "part": "pfd395bff",
+        "pin": 0
+      },
+      "b": {
+        "part": "pce82aa5d",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p275dc7bc",
+      "a": {
+        "part": "pfd395bff",
+        "pin": 1
+      },
+      "b": {
+        "part": "pce82aa5d",
+        "pin": 1
+      }
+    },
+    {
+      "id": "pfdb4daa8",
+      "a": {
+        "part": "p22229ea3",
+        "pin": 1
+      },
+      "b": {
+        "part": "p495ca9db",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p30c50eb1",
+      "a": {
+        "part": "p495ca9db",
+        "pin": 1
+      },
+      "b": {
+        "part": "p3fda68ab",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p1e11280f",
+      "a": {
+        "part": "p495ca9db",
+        "pin": 0
+      },
+      "b": {
+        "part": "p56794c6e",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p72d0bbb2",
+      "a": {
+        "part": "p495ca9db",
+        "pin": 1
+      },
+      "b": {
+        "part": "p56794c6e",
+        "pin": 1
+      }
+    }
+  ]
+}

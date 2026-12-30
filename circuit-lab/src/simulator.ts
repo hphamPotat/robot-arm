@@ -6,7 +6,7 @@
  * one equation per connection point, which `solve` answers. LEDs and diodes are
  * curved rather than straight, so those are refined by repeating the solve.
  */
-import { PARTS, type Circuit, type Part, type PinRef } from "./parts";
+import { LED_VOLTS, PARTS, type Circuit, type Part, type PartType, type PinRef } from "./parts";
 
 export interface Reading { volts: number; amps: number; watts: number; stress: number }
 export interface SimEvent {
@@ -25,7 +25,7 @@ const WIRE_MAX_AMPS = 10;
 /** A servo's signal input is made for about 5 V. Above this it is being damaged. */
 const SIGNAL_MAX_VOLTS = 7;
 const LEAK = 1e-9;
-const LED: Curve = { drop: 2, slope: 0.1, series: 8 };
+const ledCurve = (type: PartType): Curve => ({ drop: LED_VOLTS[type]!, slope: 0.1, series: 8 });
 const DIODE: Curve = { drop: 0.7, slope: 0.05, series: 0.1 };
 
 /** Amps through an LED or diode at a given voltage, and how fast that changes. */
@@ -123,7 +123,7 @@ export class Simulator {
           break;
         }
         case "diode": curved(DIODE); break;
-        case "led": curved(LED); break;
+        case "led": case "ledYellow": case "ledGreen": case "ledBlue": curved(ledCurve(p.type)); break;
         case "switch":
         case "button": if (p.closed) add(0, 1, 0.01); break;
         case "fuse": add(0, 1, 0.05); break;
@@ -279,9 +279,9 @@ export class Simulator {
             "Use pin ~9 for signals only, and add a resistor if it drives an LED.")
           : boom("Another power source pushed current backwards into its 5V pin.",
             "Join only the grounds of two power sources, not their + sides.");
-      case "led":
+      case "led": case "ledYellow": case "ledGreen": case "ledBlue":
         return boom(`${(amps * 1000).toFixed(0)} mA went through it. It is comfortable at 20 mA.`,
-          "Put a resistor in the same loop. For 5 V try 220 Ω, and for 9 V try 470 Ω.", "LED popped");
+          "Put a resistor in the same loop. For 5 V try 220 Ω, and for 9 V try 470 Ω.", `${name} popped`);
       case "resistor": case "pot":
         return boom(`It had to turn ${f.reduce((s, x) => s + Math.abs(x.volts * x.amps), 0).toFixed(2)} W into heat, but it can only handle 0.25 W.`,
           "Use more ohms, or fewer volts.", `${name} burned`);
@@ -316,7 +316,7 @@ function stressOf(p: Part, f: { volts: number; amps: number }[], watts: number):
     case "diode": return amps / 1;
     case "switch": case "button": return amps / 6;
     case "fuse": return amps / p.value;
-    case "led": return amps / 0.03;
+    case "led": case "ledYellow": case "ledGreen": case "ledBlue": return amps / 0.03;
     case "lamp": case "motor": return Math.abs(v) / 12;
     case "buzzer": return Math.abs(v) / 15;
     case "servo": return v < 0 ? -v / 1 : v / 7;
@@ -335,8 +335,9 @@ export function explain(circuit: Circuit, sim: Simulator): string[] {
   for (const p of circuit.parts) {
     const r = sim.readings.get(p.id);
     if (!r || p.broken) continue;
-    if (p.type === "led" && r.volts < -0.5) notes.push("An LED is backwards, so no current gets through. Rotate it so + faces the power source's +.");
-    else if (p.type === "led" && r.amps > 1e-6 && r.amps < 0.001) notes.push("An LED is getting too little current to see. Try a smaller resistor.");
+    if (p.type in LED_VOLTS && r.volts < -0.5) notes.push("An LED is backwards, so no current gets through. Rotate it so + faces the power source's +.");
+    else if (p.type in LED_VOLTS && r.amps > 1e-6 && r.amps < 0.001)
+      notes.push(`A ${PARTS[p.type].name.replace(/^[A-Z]/, (c) => c.toLowerCase())} is getting too little current to see. It uses up about ${LED_VOLTS[p.type]} V, so give it more volts than that, or try a smaller resistor.`);
     if (p.type === "servo" && r.volts > 1 && r.volts < 4) notes.push(`A servo only gets ${r.volts.toFixed(1)} V. It needs at least 4.5 V.`);
     if (p.type === "servo" && r.volts >= 4 && !sim.moving.has(p.id))
       notes.push("A servo has power but no signal. Connect orange to pin ~9, and make sure the servo and the board share a ground.");

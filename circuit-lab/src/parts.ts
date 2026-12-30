@@ -4,7 +4,7 @@ export type PartType =
   | "battery9" | "batteryAA" | "supply" | "board" | "ground"
   | "resistor" | "pot" | "capacitor" | "diode"
   | "switch" | "button" | "fuse"
-  | "led" | "lamp" | "motor" | "servo" | "buzzer"
+  | "led" | "ledYellow" | "ledGreen" | "ledBlue" | "lamp" | "motor" | "servo" | "buzzer"
   | "voltmeter" | "ammeter" | "junction";
 
 export interface Part {
@@ -42,6 +42,14 @@ export interface PartSpec {
 }
 
 const two = (a: string, b: string) => [{ name: a, x: -2, y: 0 }, { name: b, x: 2, y: 0 }];
+
+/** Volts each LED uses up at 20 mA. Typical values for modern bright LEDs. The plain "led" is the red one. */
+export const LED_VOLTS: Partial<Record<PartType, number>> = { led: 2, ledYellow: 2.1, ledGreen: 3, ledBlue: 3.2 };
+const led = (name: string, type: PartType, about: string): PartSpec => ({
+  name, group: "Things that do something", pins: two("+", "−"), half: [1, 1], value: 0,
+  about: `A light that only works one way round. It uses up about ${LED_VOLTS[type]} V. ${about}`,
+  limit: "Pops above 0.03 A.",
+});
 
 export const PARTS: Record<PartType, PartSpec> = {
   battery9: {
@@ -113,11 +121,10 @@ export const PARTS: Record<PartType, PartSpec> = {
     about: "A sacrificial link. It melts on purpose when too much current flows, protecting everything else.",
     limit: "Melts just above its rating.",
   },
-  led: {
-    name: "LED", group: "Things that do something", pins: two("+", "−"), half: [1, 1], value: 0,
-    about: "A light that only works one way round. It barely limits its own current, so it needs a resistor.",
-    limit: "Pops above 0.03 A.",
-  },
+  led: led("Red LED", "led", "It barely limits its own current, so it needs a resistor."),
+  ledYellow: led("Yellow LED", "ledYellow", "It barely limits its own current, so it needs a resistor."),
+  ledGreen: led("Green LED", "ledGreen", "Some older green ones use only about 2 V, so check the datasheet of a real one. It needs a resistor."),
+  ledBlue: led("Blue LED", "ledBlue", "Blue light takes more energy to make than red, so it needs more volts. It still needs a resistor."),
   lamp: {
     name: "Light bulb", group: "Things that do something", pins: two("1", "2"), half: [1, 1], value: 0,
     about: "A 9 V bulb with a 60 Ω filament. It works either way round.",

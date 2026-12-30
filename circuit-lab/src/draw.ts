@@ -7,6 +7,9 @@ type Point = { x: number; y: number };
 const leads = (inner: number) => `<path class="lead" d="M-40 0H${-inner}M${inner} 0H40"/>`;
 const plus = `<path class="mark" d="M-41 -13h8M-37 -17v8"/>`;
 
+const led = (glow: string, body: string, rim: string, shine: string) =>
+  `${leads(12)}<circle data-live="glow" r="34" fill="${glow}" opacity="0"/><path d="M-12 -13H4a13 13 0 0 1 0 26H-12z" fill="${body}"/><path d="M-12 -16V16" stroke="${rim}" stroke-width="4"/><path d="M0 -7a8 8 0 0 1 9 5" stroke="${shine}" stroke-width="2" fill="none"/>${plus}`;
+
 const BAND = ["#1a1a1a", "#7a4320", "#d0342c", "#ee7d22", "#f2d13c", "#3b9b4a", "#2f62c0", "#8a4bb8", "#8c8c8c", "#ffffff"];
 /** Real resistors show their value as stripes: two digits, then how many zeros follow. */
 function bands(ohms: number): string {
@@ -31,7 +34,10 @@ const SYMBOLS: Record<PartType, string> = {
   switch: `${leads(18)}<circle cx="-18" r="4" fill="#ff9a3d"/><circle cx="18" r="4" fill="#ff9a3d"/><path data-live="lever" d="M-18 0H18" stroke="#ff9a3d" stroke-width="5" stroke-linecap="round"/><rect x="-26" y="-24" width="52" height="32" fill="transparent"/>`,
   button: `${leads(18)}<rect x="-20" y="-16" width="40" height="32" rx="5" fill="#e9e4d6"/><circle data-live="cap" r="11" fill="#d9483b"/>`,
   fuse: `${leads(26)}<rect x="-26" y="-9" width="52" height="18" rx="4" fill="#cfe4e4" fill-opacity="0.5" stroke="#f4efe1" stroke-width="1.5"/><rect x="-26" y="-9" width="9" height="18" fill="#c9ccd0"/><rect x="17" y="-9" width="9" height="18" fill="#c9ccd0"/><path class="filament" d="M-17 0q8 -8 17 0t17 0" stroke="#ffd9a8" stroke-width="2" fill="none"/>`,
-  led: `${leads(12)}<circle data-live="glow" r="34" fill="#ff5a4a" opacity="0"/><path d="M-12 -13H4a13 13 0 0 1 0 26H-12z" fill="#e2503f"/><path d="M-12 -16V16" stroke="#a8332a" stroke-width="4"/><path d="M0 -7a8 8 0 0 1 9 5" stroke="#ffc9c2" stroke-width="2" fill="none"/>${plus}`,
+  led: led("#ff5a4a", "#e2503f", "#a8332a", "#ffc9c2"),
+  ledYellow: led("#ffe14a", "#f0c419", "#b08a08", "#fff6cc"),
+  ledGreen: led("#5dff6e", "#3fc452", "#23853a", "#d2ffd8"),
+  ledBlue: led("#4a9bff", "#3d7bf0", "#2450ad", "#cfe0ff"),
   lamp: `${leads(16)}<circle data-live="glow" r="36" fill="#ffd66b" opacity="0"/><circle r="16" fill="#f7eccb"/><path class="filament" d="M-10 0l4 -6 4 12 4 -12 4 12 4 -6" stroke="#a86a1a" stroke-width="2" fill="none"/>`,
   motor: `${leads(20)}<circle r="20" fill="#c9ccd0"/><circle r="15" fill="#8f979d"/><g data-live="spin"><path d="M0 -13C6 -8 5 -3 0 0C-5 3 -6 8 0 13" stroke="#ff9a3d" stroke-width="6" stroke-linecap="round" fill="none"/></g><circle r="3" fill="#2b2f33"/>${plus}`,
   servo: `<path d="M-60 -20H-38" stroke="#8a5a34" stroke-width="4"/><path d="M-60 0H-38" stroke="#d9483b" stroke-width="4"/><path d="M-60 20H-38" stroke="#ff9a3d" stroke-width="4"/><rect x="-46" y="-12" width="98" height="24" rx="2" fill="#23539a"/><rect x="-38" y="-28" width="80" height="56" rx="4" fill="#2f6cc4"/><circle cx="18" r="17" fill="#23539a"/><g transform="translate(18 0)"><g data-live="horn"><rect x="-5" y="-32" width="10" height="38" rx="5" fill="#f4efe1"/><circle r="4" fill="#8f979d"/></g></g>`,

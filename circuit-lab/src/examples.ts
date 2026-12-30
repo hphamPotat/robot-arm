@@ -1,7 +1,7 @@
 import type { Circuit } from "./parts";
 
-/** A circuit file: the circuit plus the name shown in the menu. */
-export interface NamedCircuit extends Circuit { name: string }
+/** A circuit file: the circuit, the name shown in the menu and an optional description. */
+export interface NamedCircuit extends Circuit { name: string; description?: string }
 
 /** Every file in circuits/examples, keyed by file name. The app never changes these. */
 export const EXAMPLES: Record<string, NamedCircuit> = Object.fromEntries(

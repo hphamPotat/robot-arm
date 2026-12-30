@@ -63,6 +63,26 @@ describe("things going wrong", () => {
     [part("s", "supply", volts), part("r", "resistor", ohms), part("l", "led")],
     ["s.0", "r.0"], ["r.1", flip ? "l.1" : "l.0"], [flip ? "l.0" : "l.1", "s.1"]);
 
+  it("gives blue and green LEDs less current than red, because they use up more volts", () => {
+    const amps = (type: PartType) => {
+      const c = ledLoop(5, 220);
+      c.parts[2].type = type;
+      const { sim, events } = run(c);
+      expect(events).toEqual([]);
+      return sim.readings.get("l")!.amps;
+    };
+    const [red, yellow, green, blue] = (["led", "ledYellow", "ledGreen", "ledBlue"] as const).map(amps);
+    expect(red).toBeGreaterThan(yellow);
+    expect(yellow).toBeGreaterThan(green);
+    expect(green).toBeGreaterThan(blue);
+    expect(blue).toBeCloseTo((5 - 3.2) / 220, 2);
+  });
+  it("pops every colour of LED without a resistor", () => {
+    for (const type of ["led", "ledYellow", "ledGreen", "ledBlue"] as const) {
+      const { events } = run(circuit([part("s", "supply", 5), part("l", type)], ["s.0", "l.0"], ["l.1", "s.1"]));
+      expect(events.map((e) => e.title)).toEqual([`${PARTS[type].name} popped`]);
+    }
+  });
   it("lights an LED safely with a resistor", () => {
     const { sim, events } = run(ledLoop(5, 220));
     expect(events).toEqual([]);

@@ -24,18 +24,23 @@ export function store(folder) {
   const checked = (c) => {
     if (typeof c?.name !== "string" || !c.name.trim() || c.name.length > 60) throw new Refused(400, "Give the circuit a name of up to 60 characters.");
     if (!Array.isArray(c.parts) || !Array.isArray(c.wires)) throw new Refused(400, "That is not a circuit.");
-    return { name: c.name.trim(), parts: c.parts, wires: c.wires };
+    const description = c.description ?? "";
+    if (typeof description !== "string" || description.length > 2000) throw new Refused(400, "Keep the description under 2000 characters.");
+    return { name: c.name.trim(), ...(description.trim() && { description: description.trim() }), parts: c.parts, wires: c.wires };
   };
   const write = (id, c, flag) => writeFileSync(path(id), JSON.stringify(c, null, 2) + "\n", { flag });
   const list = () => !existsSync(folder) ? [] : readdirSync(folder).filter((f) => /^[a-z0-9-]+\.json$/.test(f)).flatMap((f) => {
     try { return [{ id: f.slice(0, -5), ...checked(JSON.parse(readFileSync(join(folder, f), "utf8"))) }]; }
     catch { console.warn(`Skipped ${f}: it is not a readable circuit.`); return []; }
   }).sort((a, b) => a.name.localeCompare(b.name));
+  const unique = (name, id) => {
+    if (list().some((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) throw new Refused(409, "You already have a circuit with that name.");
+  };
   return {
     list,
     create(input) {
       const c = checked(input);
-      if (list().some((x) => x.name.toLowerCase() === c.name.toLowerCase())) throw new Refused(409, "You already have a circuit with that name.");
+      unique(c.name);
       mkdirSync(folder, { recursive: true });
       const base = fileId(c.name);
       let id = base;
@@ -43,9 +48,11 @@ export function store(folder) {
       write(id, c, "wx");
       return { id, ...c };
     },
+    /** A renamed circuit keeps its file name. */
     update(id, input) {
       if (!/^[a-z0-9-]+$/.test(id) || !existsSync(path(id))) throw new Refused(404, "That circuit's file no longer exists.");
       const c = checked(input);
+      unique(c.name, id);
       write(id, c, "w");
       return { id, ...c };
     },

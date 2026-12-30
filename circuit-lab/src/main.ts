@@ -2,9 +2,12 @@ import "./style.css";
 import { drawPart, GRID, pathData, routeAll, routeBetween, symbol, wireColors } from "./draw";
 import { Effects } from "./effects";
 import { example, EXAMPLES, type NamedCircuit } from "./examples";
-import { format, PARTS, pinPosition, type Circuit, type Part, type PartType, type PinRef, type Wire } from "./parts";
+import { format, LED_VOLTS, PARTS, pinPosition, type Circuit, type Part, type PartType, type PinRef, type Wire } from "./parts";
+import { copyGroup, inBox, placeGroup } from "./group";
 import { NOTE_ICON, Notes } from "./notes";
 import { download, takePicture } from "./picture";
+import { resizable } from "./resize";
+import { formatting, show as showText } from "./richtext";
 import { explain, Simulator, type SimEvent } from "./simulator";
 
 const $ = <T extends Element = HTMLElement>(q: string) => document.querySelector<T>(q)!;
@@ -21,7 +24,10 @@ const STORE = "circuit-lab", OPEN = "circuit-lab-open";
 type Point = { x: number; y: number };
 type Drag =
   | { kind: "pan"; x: number; y: number; cx: number; cy: number }
-  | { kind: "part"; part: Part; dx: number; dy: number; before: string; moved: boolean }
+  /** `from` is where the mouse started. `group` is every part being moved, with its starting position. */
+  | { kind: "part"; part: Part; from: Point; group: { part: Part; x: number; y: number }[]; before: string; moved: boolean }
+  /** A selection box. `from` is its first corner, on the grid. It only shows once the mouse has really moved. */
+  | { kind: "box"; x: number; y: number; from: Point; moved: boolean }
   | { kind: "wire"; x: number; y: number };
 
 let circuit: Circuit = load() ?? { parts: [], wires: [] };
@@ -30,6 +36,8 @@ let open: string | null = null;
 /** What the open file holds, to tell whether there are unsaved changes. */
 let saved = "";
 let custom: (NamedCircuit & { id: string })[] = [];
+let picked = new Set<string>();
+/** The selected part or wire when there is exactly one. Null for none or a group. Change both with `pick`. */
 let selected: string | null = null;
 let sim: Simulator | null = null;
 let accidents: SimEvent[] = [];
@@ -103,12 +111,14 @@ function render(): void {
   const colors = wireColors(circuit);
   const wires = circuit.wires.map((x) => {
     const d = pathData(routes.get(x.id)!);
-    return `<g class="wire ${colors.get(x.id)} ${selected === x.id ? "selected" : ""} ${x.broken ? "broken" : ""}" data-wire="${x.id}"><path class="wide" d="${d}"/><path class="core" d="${d}"/><path class="flow" d="${d}"/></g>`;
+    return `<g class="wire ${colors.get(x.id)} ${picked.has(x.id) ? "selected" : ""} ${x.broken ? "broken" : ""}" data-wire="${x.id}"><path class="wide" d="${d}"/><path class="core" d="${d}"/><path class="flow" d="${d}"/></g>`;
   }).join("");
+  const at = drag?.kind === "box" && drag.moved ? drag.from : null;
+  const box = at ? `<rect class="select-box" x="${Math.min(at.x, pointer.x) * GRID}" y="${Math.min(at.y, pointer.y) * GRID}" width="${Math.abs(at.x - pointer.x) * GRID}" height="${Math.abs(at.y - pointer.y) * GRID}"/>` : "";
   board.innerHTML = `<defs><pattern id="grid" width="${GRID * 5}" height="${GRID * 5}" patternUnits="userSpaceOnUse">
       <path class="grid-line" opacity="0.45" d="M20 0V100M40 0V100M60 0V100M80 0V100M0 20H100M0 40H100M0 60H100M0 80H100"/><path class="grid-line" d="M0 0H100M0 0V100"/></pattern></defs>
     <rect x="${left}" y="${top}" width="${w}" height="${h}" fill="url(#grid)" data-blank/>
-    ${wires}<path class="preview" d=""/>${circuit.parts.map((p) => drawPart(p, joined, p.id === selected)).join("")}`;
+    ${wires}<path class="preview" d=""/>${circuit.parts.map((p) => drawPart(p, joined, picked.has(p.id))).join("")}${box}`;
   board.classList.toggle("powered", !!sim);
   $("#hint").textContent = circuit.parts.length ? "" : "Drag parts here from the left. Then drag from one round pin to another to join them with a wire.";
   $<HTMLButtonElement>("#undo").disabled = !past.length || !!sim;
@@ -144,7 +154,7 @@ function animate(dt: number): void {
     el.classList.toggle("hot", !p.broken && ((sim?.heat.get(p.id) ?? 0) > 0.15 || !!sim?.damaged.has(p.id)));
     const glow = (n: number) => live("glow")?.setAttribute("opacity", n.toFixed(2));
     switch (p.type) {
-      case "led": glow(alive ? Math.min(0.65, Math.sqrt(Math.max(0, r.amps) / 0.02) * 0.5) : 0); break;
+      case "led": case "ledYellow": case "ledGreen": case "ledBlue": glow(alive ? Math.min(0.65, Math.sqrt(Math.max(0, r.amps) / 0.02) * 0.5) : 0); break;
       case "lamp": glow(alive ? Math.min(0.75, (Math.abs(r.volts) / 9) ** 2 * 0.6) : 0); break;
       case "board": glow(alive && !sim!.tripped.has(p.id) ? 1 : 0.15); break;
       case "buzzer": {
@@ -198,7 +208,14 @@ function animate(dt: number): void {
 function showPanel(): void {
   const p = partOf(selected);
   const wire = circuit.wires.find((w) => w.id === selected);
-  if (p) {
+  if (picked.size > 1) {
+    const parts = circuit.parts.filter((x) => picked.has(x.id)), points = parts.filter((x) => x.type === "junction").length;
+    const wires = circuit.wires.filter((w) => picked.has(w.id)).length;
+    const count = (n: number, name: string) => (n ? [`${n} ${name}${n > 1 ? "s" : ""}`] : []);
+    panel.innerHTML = `<h2>Group selected</h2><p>${[...count(parts.length - points, "part"), ...count(points, "joining point"), ...count(wires, "wire")].join(", ")}.</p>
+      <p class="muted">Drag any selected part to move them all. Copying keeps the wires between them. Deleting also removes wires that lead to other parts.</p>
+      <div class="row"><button type="button" data-do="copy">Copy</button><button type="button" data-do="delete" ${sim ? "disabled" : ""}>Delete</button></div>`;
+  } else if (p) {
     const spec = PARTS[p.type], e = spec.edit;
     const adjustable = e && (!sim || p.type === "pot" || p.type === "supply" || p.type === "servo");
     const slider = e && (e.unit === "%" || p.type === "supply");
@@ -219,11 +236,22 @@ function showPanel(): void {
     const broken = [...circuit.parts, ...circuit.wires].some((x) => x.broken);
     panel.innerHTML = `${accidents.map((a) => `<section class="accident ${a.kind === "boom" || a.kind === "damage" ? "" : "gentle"}"><h2>${a.title}</h2><p>${a.why}</p><p><b>How to fix it:</b> ${a.fix}</p></section>`).join("")}
       ${broken && !sim ? `<div class="row"><button type="button" data-do="repair-all">Replace everything that broke</button></div>` : ""}
-      ${sim ? `<h3>What is happening</h3><div id="notes"></div>` : accidents.length ? "" : `<h2>How to use it</h2><ol>
+      ${sim ? `<h3>What is happening</h3><div id="notes"></div>` : ""}
+      ${open ? `<section class="about-circuit"><h2></h2><div class="text"></div>${isCustom() ? `<div class="row"><button type="button" data-do="edit-info">Edit name and description</button></div>` : ""}</section>` : ""}
+      ${sim || accidents.length ? "" : `<h2>How to use it</h2><ol>
         <li>Drag parts onto the green mat.</li><li>Drag from one round pin to another to add a wire. Let go on the mat to turn a corner.</li>
         <li>Turn the power on and see what happens.</li><li>Drag a sticky note onto anything you want to explain. Notes disappear when you open another circuit, so use Save picture to keep them.</li></ol>
-        <h3>Handy keys</h3><p class="muted">Ctrl+C copies the selected part and Ctrl+V pastes it at the mouse. R rotates, Delete or Backspace removes, Esc cancels a wire, arrow keys nudge. Scroll to zoom, and drag the mat to move around.</p>
+        <h3>Mouse</h3><p class="muted">Left-drag on empty mat draws a box that selects every part it touches. Right-drag on empty mat moves around, and scrolling zooms. On parts and pins, both buttons do the same thing.</p>
+        <h3>Handy keys</h3><p class="muted">Ctrl+C copies what is selected and Ctrl+V pastes it at the mouse. R rotates one part, Delete or Backspace removes, Esc cancels a wire, arrow keys nudge.</p>
         <p class="muted">Explosions only happen on screen. This page cannot affect your computer's hardware.</p>`}`;
+    const file = openFileInfo();
+    if (file) {
+      const text = panel.querySelector<HTMLElement>(".about-circuit .text")!;
+      panel.querySelector(".about-circuit h2")!.textContent = file.name;
+      showText(text, file.description ?? "No description yet.");
+      text.classList.toggle("muted", !file.description);
+      text.hidden = !file.description && !isCustom();
+    }
   }
   updatePanel();
 }
@@ -241,8 +269,13 @@ function updatePanel(): void {
   }
 }
 
+/** Changes the selection without redrawing. */
+function pick(ids: Iterable<string>): void {
+  picked = new Set(ids);
+  selected = picked.size === 1 ? [...picked][0] : null;
+}
 function select(id: string | null): void {
-  selected = id;
+  pick(id ? [id] : []);
   render();
   showPanel();
 }
@@ -270,10 +303,12 @@ panel.addEventListener("click", (ev) => {
   if (button.dataset.preset && p) { setValue(p, Number(button.dataset.preset)); return showPanel(); }
   switch (button.dataset.do) {
     case "rotate": return rotate();
+    case "copy": return copyPicked();
     case "delete": return remove();
     case "flip": if (p) flip(p); return;
     case "repair": return repair((x) => x.id === selected);
     case "repair-all": return repair(() => true);
+    case "edit-info": return editInfo();
   }
 });
 
@@ -305,54 +340,38 @@ function connect(a: PinRef, b: PinRef): void {
   circuit.wires.push({ id: newId(), a, b });
 }
 function rotate(): void {
+  if (picked.size > 1) return toast("Only one part can be rotated at a time.");
   const p = partOf(selected);
   if (p && !locked()) change(() => { p.rot = (p.rot + 1) % 4; });
 }
 function remove(): void {
-  if (!selected || locked()) return;
+  if (!picked.size || locked()) return;
   // Stop any wire or drag in progress first, because it may belong to the part being deleted.
   pending = null;
   drag = null;
   change(() => {
-    circuit.parts = circuit.parts.filter((p) => p.id !== selected);
-    circuit.wires = circuit.wires.filter((w) => w.id !== selected && w.a.part !== selected && w.b.part !== selected);
+    circuit.parts = circuit.parts.filter((p) => !picked.has(p.id));
+    circuit.wires = circuit.wires.filter((w) => ![w.id, w.a.part, w.b.part].some((id) => picked.has(id)));
   });
   select(null);
 }
-/** The last part copied. It stays available after opening another circuit. */
-let copied: Part | null = null;
-function copyPart(): void {
-  const p = partOf(selected);
-  if (!p) {
-    if (selected) toast("Wires can't be copied. Drag from pin to pin to add one.");
-    return;
-  }
-  copied = { ...p };
-  // The copy is a fresh part, even if the original burned out or its button was being held down.
-  delete copied.broken;
-  if (copied.type === "button") copied.closed = false;
-  toast(`${PARTS[p.type].name} copied. Press Ctrl+V to paste it.`);
+/** The last parts copied, with the wires between them. They stay available after opening another circuit. */
+let copied: Circuit | null = null;
+function copyPicked(): void {
+  if (!picked.size) return;
+  const group = copyGroup(circuit, picked);
+  if (!group.parts.length) return toast("A wire can't be copied by itself. Select the parts at both ends too.");
+  copied = group;
+  toast(`${group.parts.length > 1 ? "Group" : PARTS[group.parts[0].type].name} copied. Press Ctrl+V to paste it.`);
 }
-/** Half the width and height a part takes up on the mat, including its pins. */
-function reach(p: Part): [number, number] {
-  const { half, pins } = PARTS[p.type];
-  const w = Math.max(half[0], ...pins.map((q) => Math.abs(q.x))), h = Math.max(half[1], ...pins.map((q) => Math.abs(q.y)));
-  return p.rot % 2 ? [h, w] : [w, h];
-}
-/** Pastes at the mouse, or in the middle of the view when the mouse is off the mat, moving down past any part in the way. */
-function pastePart(): void {
+/** Pastes at the mouse, or in the middle of the view when the mouse is off the mat. */
+function paste(): void {
   if (!copied || drag || locked()) return;
-  const at = snap(board.matches(":hover") ? pointer : { x: view.x / GRID, y: view.y / GRID });
-  const part: Part = { ...copied, ...at, id: newId() };
-  const [w, h] = reach(part);
-  const blocked = () => circuit.parts.some((p) => {
-    const [pw, ph] = reach(p);
-    return Math.abs(p.x - part.x) <= w + pw && Math.abs(p.y - part.y) <= h + ph;
-  });
-  while (blocked()) part.y++;
+  const made = placeGroup(circuit, copied, board.matches(":hover") ? pointer : { x: view.x / GRID, y: view.y / GRID }, newId);
   pending = null;
-  change(() => circuit.parts.push(part));
-  select(part.id);
+  pick([...made.parts, ...made.wires].map((x) => x.id));
+  change(() => { circuit.parts.push(...made.parts); circuit.wires.push(...made.wires); });
+  showPanel();
 }
 function repair(which: (x: Part | Wire) => boolean): void {
   change(() => [...circuit.parts, ...circuit.wires].filter(which).forEach((x) => delete x.broken));
@@ -411,8 +430,19 @@ function finishWire(ev: PointerEvent): void {
   render();
 }
 
+/** True from a right press on the mat until its menu would open, which may be over something else after a drag. */
+let rightPress = false;
+window.addEventListener("pointerdown", () => { rightPress = false; }, true);
+window.addEventListener("contextmenu", (ev) => {
+  if (rightPress || board.contains(ev.target as Node)) ev.preventDefault();
+  rightPress = false;
+});
+
 board.addEventListener("pointerdown", (ev) => {
-  if (ev.button > 1) return;
+  if (ev.button > 2) return;
+  rightPress = ev.button === 2;
+  // The left button draws a selection box. Other buttons move the view, and so do fingers, which have no right button.
+  const boxing = ev.button === 0 && ev.pointerType !== "touch";
   board.setPointerCapture(ev.pointerId);
   // Clicking the mat does not clear highlighted text by itself, and Ctrl+C would then copy that text, not the part.
   getSelection()?.removeAllRanges();
@@ -425,23 +455,28 @@ board.addEventListener("pointerdown", (ev) => {
   if (pin && !(partOf(pin.part)!.type === "junction" && ev.shiftKey)) {
     if (sim) { select(pin.part); return void locked(); }
     pending = pin;
-    selected = pin.part;
+    pick([pin.part]);
     drag = { kind: "wire", x: ev.clientX, y: ev.clientY };
     render();
     return showPanel();
   }
   if (p) {
-    if (p.type === "button") { p.closed = true; selected = p.id; }
-    drag = { kind: "part", part: p, dx: p.x - pointer.x, dy: p.y - pointer.y, before: snapshot(), moved: false };
-    return select(p.id);
+    if (p.type === "button") p.closed = true;
+    // Pressing a part that is already in a group keeps the group, so it can be dragged as one.
+    if (!picked.has(p.id)) pick([p.id]);
+    const group = circuit.parts.filter((x) => picked.has(x.id)).map((x) => ({ part: x, x: x.x, y: x.y }));
+    drag = { kind: "part", part: p, from: pointer, group, before: snapshot(), moved: false };
+    render();
+    return showPanel();
   }
   const wire = (ev.target as Element).closest<SVGGElement>("[data-wire]")?.dataset.wire;
+  if (boxing) drag = { kind: "box", x: ev.clientX, y: ev.clientY, from: pointer, moved: false };
   if (wire) {
     if (wireTool && !sim) toast("Start a wire from a round pin.");
     return select(wire);
   }
-  drag = { kind: "pan", x: ev.clientX, y: ev.clientY, cx: view.x, cy: view.y };
-  if (selected) select(null);
+  if (!boxing) drag = { kind: "pan", x: ev.clientX, y: ev.clientY, cx: view.x, cy: view.y };
+  if (picked.size) select(null);
 });
 board.addEventListener("pointermove", (ev) => {
   pointer = toGrid(ev);
@@ -450,12 +485,17 @@ board.addEventListener("pointermove", (ev) => {
     view.y = drag.cy - (ev.clientY - drag.y) / view.zoom;
     render();
   } else if (drag?.kind === "part" && !sim) {
-    const to = snap({ x: pointer.x + drag.dx, y: pointer.y + drag.dy });
-    if (to.x !== drag.part.x || to.y !== drag.part.y) {
-      Object.assign(drag.part, to);
+    const by = snap({ x: pointer.x - drag.from.x, y: pointer.y - drag.from.y }), first = drag.group[0];
+    if (first.x + by.x !== first.part.x || first.y + by.y !== first.part.y) {
+      for (const g of drag.group) { g.part.x = g.x + by.x; g.part.y = g.y + by.y; }
       drag.moved = true;
       render();
     }
+  } else if (drag?.kind === "box") {
+    drag.moved ||= Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 4;
+    if (!drag.moved) return;
+    pick(inBox(circuit, drag.from, pointer));
+    render();
   } else if (pending) preview();
 });
 function release(ev: PointerEvent): void {
@@ -465,8 +505,10 @@ function release(ev: PointerEvent): void {
   if (d?.kind === "part") {
     if (d.moved) remember(d.before);
     else if (d.part.type === "switch" && ev.type === "pointerup") flip(d.part);
+    else if (picked.size > 1) select(d.part.id);
     render();
   }
+  if (d?.kind === "box" && d.moved) { render(); showPanel(); }
   // A real drag finishes the wire on release. A plain click waits for a second click.
   // Nothing is pending if Esc or undo cancelled the wire during the drag.
   if (pending && d?.kind === "wire" && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 8) finishWire(ev);
@@ -501,18 +543,17 @@ window.addEventListener("keydown", (ev) => {
   }
   if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey) {
     // Highlighted text, such as a formula, is copied by the browser as usual.
-    if (key === "c" && getSelection()?.isCollapsed !== false) return copyPart();
-    if (key === "v") { ev.preventDefault(); return pastePart(); }
+    if (key === "c" && getSelection()?.isCollapsed !== false) return copyPicked();
+    if (key === "v") { ev.preventDefault(); return paste(); }
   }
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-  const p = partOf(selected);
   const nudge = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[key];
-  if (key === "escape") { pending = null; setWireTool(false); select(null); }
+  if (key === "escape") { pending = null; if (drag?.kind === "box") drag = null; setWireTool(false); select(null); }
   else if (key === "r") rotate();
   else if (key === "delete" || key === "backspace") remove();
-  else if (nudge && p) {
+  else if (nudge && circuit.parts.some((p) => picked.has(p.id))) {
     ev.preventDefault();
-    if (!locked()) change(() => { p.x += nudge[0]; p.y += nudge[1]; });
+    if (!locked()) change(() => { for (const p of circuit.parts) if (picked.has(p.id)) { p.x += nudge[0]; p.y += nudge[1]; } });
   }
 });
 
@@ -555,6 +596,7 @@ for (const box of document.querySelectorAll<HTMLElement>(".side, .group")) {
   });
   show();
 }
+resizable([$("#left"), $("#right")]);
 $("#wire-tool").addEventListener("click", () => {
   if (locked()) return;
   setWireTool(!wireTool);
@@ -659,7 +701,7 @@ function tick(now: number): void {
     if (happened.length) {
       for (const e of happened) {
         const q = screenPoint(e.id);
-        if (e.kind === "boom") effects.explode(q.x, q.y, circuit.parts.some((p) => p.id === e.id && p.type === "led") ? "POP!" : "BOOM!");
+        if (e.kind === "boom") effects.explode(q.x, q.y, circuit.parts.some((p) => p.id === e.id && p.type in LED_VOLTS) ? "POP!" : "BOOM!");
         else effects.smoke(q.x, q.y);
       }
       accidents.push(...happened);
@@ -698,9 +740,12 @@ const CANNOT_SAVE = "Only your own circuits can be saved. Use Add New to make on
 const picker = $<HTMLSelectElement>("#circuits"), saveButton = $<HTMLButtonElement>("#save");
 const newDialog = $<HTMLDialogElement>("#new-dialog"), leaveDialog = $<HTMLDialogElement>("#leave-dialog");
 const newName = $<HTMLInputElement>("#new-name"), newCopy = $<HTMLInputElement>("#new-copy"), newError = $("#new-error");
+const newDescription = $<HTMLTextAreaElement>("#new-description");
 
 const isCustom = () => !!open?.startsWith("custom/");
 const openId = () => open!.slice(open!.indexOf("/") + 1);
+/** The open file as it was last saved, with its name and description. */
+const openFileInfo = (): NamedCircuit | undefined => (isCustom() ? custom.find((c) => c.id === openId()) : open ? EXAMPLES[openId()] : undefined);
 /** Files are stored repaired, so burnt parts do not come back. */
 const repaired = (c: Circuit): Circuit => JSON.parse(JSON.stringify(c, (key, value) => (key === "broken" ? undefined : value)));
 /** Flipping a switch or burning a part is using the circuit, not changing it. */
@@ -749,7 +794,7 @@ async function saveFile(): Promise<boolean> {
   const id = openId(), file = custom.find((c) => c.id === id)!;
   const copy = repaired(circuit);
   try {
-    Object.assign(file, await api("PUT", `/${id}`, { name: file.name, ...copy }));
+    Object.assign(file, await api("PUT", `/${id}`, { name: file.name, description: file.description, ...copy }));
   } catch (e) {
     toast(`Not saved. ${(e as Error).message}`);
     return false;
@@ -792,24 +837,50 @@ picker.addEventListener("change", async () => {
   showFile();
 });
 saveButton.addEventListener("click", () => void saveFile());
-$("#new").addEventListener("click", () => {
-  newName.value = newError.textContent = "";
+/** The circuit whose name and description are being edited. Null when the dialog is making a new one. */
+let editing: (NamedCircuit & { id: string }) | null = null;
+function showInfoDialog(file: typeof editing): void {
+  editing = file;
+  newName.value = file?.name ?? "";
+  newDescription.value = file?.description ?? "";
+  newError.textContent = "";
   newCopy.checked = false;
-  $("#new-copy-row").hidden = !circuit.parts.length;
+  $("#new-copy-row").hidden = !!file || !circuit.parts.length;
+  $("#new-title").textContent = file ? "Edit name and description" : "New circuit";
+  $("#new-submit").textContent = file ? "Save" : "Create";
   newDialog.showModal();
-});
+}
+function editInfo(): void {
+  const file = isCustom() && custom.find((c) => c.id === openId());
+  if (file) showInfoDialog(file);
+}
+/** Saves only the name and description. Unsaved changes on the mat stay unsaved. */
+async function saveInfo(file: NamedCircuit & { id: string }, name: string, description: string): Promise<void> {
+  const { id, parts, wires } = file;
+  const done = await api("PUT", `/${id}`, { name, description, parts, wires });
+  file.name = done.name;
+  file.description = done.description;
+  custom.sort((a, b) => a.name.localeCompare(b.name));
+  fillPicker();
+  showPanel();
+  newDialog.close();
+  toast(`Saved "${file.name}".`);
+}
+$("#new").addEventListener("click", () => showInfoDialog(null));
 $("#new-cancel").addEventListener("click", () => newDialog.close());
 newName.addEventListener("input", () => { newError.textContent = ""; });
+formatting(newDescription, $("#new-format"), () => { newError.textContent = `Descriptions can be up to ${newDescription.maxLength} characters, so there is no room for more formatting.`; });
 let creating = false;
 newDialog.addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const name = newName.value.trim();
+  const name = newName.value.trim(), description = newDescription.value;
   if (!name) newError.textContent = "Type a name first.";
   if (!name || creating) return;
   creating = true;
   try {
+    if (editing) return await saveInfo(editing, name, description);
     if (!newCopy.checked && !(await mayLeave())) return;
-    const made = await api("POST", "", { name, ...(newCopy.checked ? repaired(circuit) : { parts: [], wires: [] }) });
+    const made = await api("POST", "", { name, description, ...(newCopy.checked ? repaired(circuit) : { parts: [], wires: [] }) });
     custom = [...custom, made].sort((a, b) => a.name.localeCompare(b.name));
     fillPicker();
     openFile(`custom/${made.id}`, newCopy.checked);
@@ -829,6 +900,7 @@ async function start(): Promise<void> {
   const file = fileCircuit(last);
   if (file) { open = last; saved = design(file); }
   fillPicker();
+  showPanel();
 }
 
 $("#power").addEventListener("click", () => setPower(!sim));

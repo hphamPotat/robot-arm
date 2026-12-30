@@ -8,3 +8,4 @@ dist/
 
 # Temporary files Word makes while a document is open
 ~$*
+~WRL*.tmp

@@ -26,6 +26,7 @@
       <div class="side" id="left">
         <button class="fold" type="button" aria-controls="shelf"><span>Parts</span></button>
         <nav id="shelf" aria-label="Parts"></nav>
+        <div class="resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Parts panel width" title="Drag to resize. Double-click to reset."></div>
       </div>
       <section id="bench" aria-label="Circuit board">
         <svg id="board" role="application" aria-label="Drawing area"></svg>
@@ -92,7 +93,7 @@
 
           <h3>An LED and a resistor in a line</h3>
           <dl><div><dt>Current</dt><dd>I = (V − V<sub>LED</sub>) / R</dd></div></dl>
-          <p class="muted">An LED doesn't follow Ohm's law. It uses up a roughly fixed voltage, about 2 V for a red one, and the resistor gets the rest.</p>
+          <p class="muted">An LED doesn't follow Ohm's law. It uses up a roughly fixed voltage, about 2 V for red or yellow and 3 V for green or blue, and the resistor gets the rest.</p>
 
           <h3>Predict, then check</h3>
           <p>You connect two 100 Ω resistors to 6 V. What total current flows if they are in a line? And side by side?</p>
@@ -102,6 +103,7 @@
       <div class="side" id="right">
         <button class="fold" type="button" aria-controls="panel"><span>Details</span></button>
         <aside id="panel" aria-label="Details"></aside>
+        <div class="resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Details panel width" title="Drag to resize. Double-click to reset."></div>
       </div>
     </main>
     <dialog id="new-dialog" aria-labelledby="new-title">
@@ -110,8 +112,15 @@
         <label for="new-name">Name</label>
         <input id="new-name" type="text" maxlength="60" autocomplete="off" placeholder="5 V LED test" />
         <p id="new-error" role="alert"></p>
+        <label for="new-description">Description (optional)</label>
+        <div id="new-format" class="format" role="group" aria-label="Formatting">
+          <button type="button" data-style="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+          <button type="button" data-style="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+          <button type="button" data-style="bullets" title="Bullet points">• List</button>
+        </div>
+        <textarea id="new-description" rows="7" maxlength="2000" placeholder="What is this circuit for? What do you expect to happen?"></textarea>
         <label id="new-copy-row" class="check"><input id="new-copy" type="checkbox" /> Start with a copy of what is on the mat</label>
-        <div class="buttons"><button type="button" id="new-cancel">Cancel</button><button type="submit" class="main">Create</button></div>
+        <div class="buttons"><button type="button" id="new-cancel">Cancel</button><button type="submit" id="new-submit" class="main">Create</button></div>
       </form>
     </dialog>
     <dialog id="leave-dialog" aria-labelledby="leave-title">

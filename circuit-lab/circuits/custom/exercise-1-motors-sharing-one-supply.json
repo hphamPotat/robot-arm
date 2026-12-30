@@ -1,0 +1,95 @@
+{
+  "name": "Exercise 1: motors sharing one supply",
+  "description": "The arm's six motors share one supply like this.\nParts: supply at 6V, a 0.5 A fuse, and two DC motors in parallel (treat each as 30 ohms).\n\n              ┌── motor 1 ──┐\n6V+ ── fuse ──┤             ├── back to 6V−\n              └── motor 2 ──┘\n\n1. How many volts and amps does each motor get?\n2. How much current goes through the fuse? Does it survive?\n3. How many watts does the supply provide?\n4. Add a third motor in parallel. What happens to the fuse, and why?",
+  "parts": [
+    {
+      "id": "p8a520880",
+      "type": "supply",
+      "x": -8,
+      "y": 3,
+      "rot": 0,
+      "value": 6
+    },
+    {
+      "id": "pbef34a49",
+      "type": "servo",
+      "x": 1,
+      "y": -5,
+      "rot": 0,
+      "value": 20
+    },
+    {
+      "id": "p7f011801",
+      "type": "servo",
+      "x": 1,
+      "y": -10,
+      "rot": 0,
+      "value": 20
+    },
+    {
+      "id": "p01102aa5",
+      "type": "fuse",
+      "x": -15,
+      "y": -7,
+      "rot": 0,
+      "value": 0.5
+    }
+  ],
+  "wires": [
+    {
+      "id": "pa1ec0131",
+      "a": {
+        "part": "pbef34a49",
+        "pin": 0
+      },
+      "b": {
+        "part": "p8a520880",
+        "pin": 1
+      }
+    },
+    {
+      "id": "paabc6e11",
+      "a": {
+        "part": "p7f011801",
+        "pin": 0
+      },
+      "b": {
+        "part": "p8a520880",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p49b2356a",
+      "a": {
+        "part": "p8a520880",
+        "pin": 0
+      },
+      "b": {
+        "part": "p01102aa5",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pb2559a9b",
+      "a": {
+        "part": "p01102aa5",
+        "pin": 1
+      },
+      "b": {
+        "part": "p7f011801",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p4a9254e7",
+      "a": {
+        "part": "p01102aa5",
+        "pin": 1
+      },
+      "b": {
+        "part": "pbef34a49",
+        "pin": 1
+      }
+    }
+  ]
+}
