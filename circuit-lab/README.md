@@ -2,6 +2,14 @@
 
 A drag-and-drop circuit simulator for learning how electricity behaves. Mistakes explode on screen, and the app explains why.
 
+![Circuit Lab running a circuit with a power supply, an Arduino board, six servos and meters showing volts and amps](docs/robot-arm-circuit.png)
+
+*The robot arm's six motors, simplified. The meters show live readings, and the dots show the current.*
+
+![An LED connected straight to a 9V battery bursts with a "POP!", and the Details panel explains what went wrong](docs/led-pops.png)
+
+*An LED with no resistor. The panel on the right says what happened and how to fix it.*
+
 ```
 npm install
 npm run dev
@@ -23,6 +31,7 @@ Left-drag on empty mat to select parts with a box, then drag, copy (Ctrl+C), pas
 - `src/examples.ts`: loads the examples.
 - `circuits/examples/`: the example circuits, which the app never changes. Add one by adding a file named like the others.
 - `circuits/custom/`: circuits made with Add New. Delete a file here to delete that circuit.
+- `docs/`: the pictures in this README.
 - `server/circuits.js`: reads and saves `circuits/custom`. Saving only works while `npm run dev` is running.
 
 The numbers are simplified teaching values, not datasheet values. Motors, servos and bulbs are treated as plain resistances.

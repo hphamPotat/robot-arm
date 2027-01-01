@@ -69,6 +69,7 @@ Assembly guide: https://huggingface.co/docs/lerobot/so101
 | `circuit-lab/server/` | Lets the app save circuits as files while it is running |
 | `circuit-lab/tests/` | Automated tests for the circuit math, wire drawing, copying groups and saving circuits |
 | `circuit-lab/sounds/` | Computer-generated electricity sounds (mains hum and electric arc). Not used by the app yet |
+| `circuit-lab/docs/`, `test-exam/docs/` | Pictures of each app for its README. Retake them when the app looks different |
 | `test-exam/` | TypeScript web app for timed multiple choice tests on any part of this project. Shows the score, what I got wrong and what to remember |
 | `test-exam/tests/` | The tests, one folder per stage (`stage-1-electricity/`) and one JSON file each. `01-electricity.json` is the general test for stage 1, and `topic-NN-...json` covers one topic: 20 questions in 15 minutes, half theory and half calculations. `test-exam/README.md` explains how to add one. Use new numbers and situations, not ones from our chats |
 | `test-exam/results/` | One file for each finished attempt |

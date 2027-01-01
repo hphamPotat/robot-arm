@@ -2,6 +2,18 @@
 
 Timed multiple choice tests on what I'm learning in this project. Each result shows the score, what I got wrong and what to remember.
 
+![The list of tests, grouped by stage, with past results under the general test](docs/tests.png)
+
+*Tests are grouped by stage: one general test, then one for each topic.*
+
+![A question with a text drawing of a circuit, four options and the time left](docs/question.png)
+
+*A question during a test, with the clock at the top.*
+
+![A result with the score for each topic, and a wrong answer with its explanation](docs/result.png)
+
+*After submitting: the score by topic, and why each wrong answer was wrong.*
+
 ```
 npm install
 npm run dev
@@ -13,6 +25,7 @@ npm test
 - `src/exam.ts`: what a test is, checking test files, and marking.
 - `src/main.ts`: the screens.
 - `server/results.ts`: reads and saves `results/`. Saving only works while `npm run dev` is running.
+- `docs/`: the pictures in this README.
 - `unit-tests/`: automated checks of the app and of the test files.
 
 The clock keeps running if the page is refreshed or closed. At 0:00 the answers are submitted automatically.
