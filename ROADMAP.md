@@ -26,7 +26,7 @@ To tick a box, change `[ ]` to `[x]`.
 - [x] Ammeter goes in the loop, never across a power source
 - [x] Watts and why parts burn
 - [x] Fix Ex5 with a shared ground wire
-- [x] Two AA batteries in series with a voltmeter, without a short circuit (Test 5)
+- [x] Two AA batteries in series with a voltmeter, without a short circuit (circuit "Two series AA batteries and voltmeter")
 - [x] Explain in my own words where the servo's 10V came from
 
 **Real parts**
