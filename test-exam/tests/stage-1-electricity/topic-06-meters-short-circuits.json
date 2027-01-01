@@ -1,0 +1,190 @@
+{
+  "title": "Topic 6: Meters and short circuits",
+  "description": "Where ammeters and voltmeters go, what they should read, and how to spot a short circuit before turning anything on. 10 theory and 10 calculation questions. Have paper and a calculator ready.",
+  "minutes": 15,
+  "questions": [
+    {
+      "id": "ammeter-low",
+      "topic": "Theory",
+      "question": "Why is an ammeter made with almost no resistance?",
+      "options": ["So it can be put across a battery safely", "So it barely changes the current it is measuring", "So it can push extra current into the circuit", "So it uses up most of the volts"],
+      "answer": 1,
+      "why": "An ammeter sits in the loop, so all the current goes through it. If it had many ohms, it would lower the current you were trying to measure.",
+      "remember": "An ammeter acts almost like plain wire. That is useful in the loop and dangerous across a source."
+    },
+    {
+      "id": "voltmeter-high",
+      "topic": "Theory",
+      "question": "Why is a voltmeter made with a very high resistance?",
+      "options": ["So it takes almost no current from the circuit", "So it can limit the current in the whole loop", "So it heats up enough to take a reading", "So it can only be used on high voltages"],
+      "answer": 0,
+      "why": "A voltmeter is an extra path beside the part. With millions of ohms, that path takes almost no current, so the circuit carries on as if it were not there.",
+      "remember": "Voltmeter: across a part, very high resistance. Ammeter: in the loop, very low resistance."
+    },
+    {
+      "id": "elbow-volts",
+      "topic": "Theory",
+      "question": "The arm is running, and you want to know how many volts actually reach the elbow motor. Where do the voltmeter's probes go?",
+      "options": ["Both on the motor's red wire, a few cm apart", "One on the supply's +, one on the motor's red wire", "In a gap cut in the motor's red wire", "One on the motor's red connection, one on its brown"],
+      "answer": 3,
+      "why": "Volts are measured between two points, so touch the two connections of the part you care about. From supply + to the motor's red, you would measure only what the red wire loses.",
+      "remember": "To measure a part's volts, put one probe on each side of that part, with everything still connected."
+    },
+    {
+      "id": "motor-amps",
+      "topic": "Theory",
+      "question": "What is the right way to measure a small motor's current with a multimeter in amps mode?",
+      "options": ["Power on, and touch the probes to the motor's two connections", "Touch the probes to the supply's + and −", "Power off, open the red wire, and connect the meter into the gap", "Power off, then touch the probes to both ends of the red wire"],
+      "answer": 2,
+      "why": "The motor's current has to pass through the meter, so the meter becomes part of the loop. Touching two points that are already connected gives the current a way around something.",
+      "remember": "Amps: break the loop and put the meter in the gap, with the power off while you do it."
+    },
+    {
+      "id": "voltmeter-in-loop",
+      "topic": "Theory",
+      "question": "By mistake, you put a voltmeter in the loop, in line with an LED and its resistor. What happens?",
+      "options": ["The LED pops, because the meter acts like plain wire", "The LED stays dark, because the meter blocks almost all the current", "The LED glows normally, and the meter shows the current", "The supply overheats, because it is a short circuit"],
+      "answer": 1,
+      "why": "The meter's millions of ohms are now part of the only path, so almost no current can flow. This mistake is harmless. The opposite one, an ammeter across a source, is not.",
+      "remember": "A voltmeter in the loop is like a gap. An ammeter across a source is like a bare wire."
+    },
+    {
+      "id": "which-is-short",
+      "topic": "Theory",
+      "question": "Which of these is a short circuit?",
+      "options": ["A loop with a switch left open", "Two motors side by side on one supply", "An LED connected backwards with its resistor", "A path from + to − that only goes through wire"],
+      "answer": 3,
+      "why": "A short circuit gives current a way from + back to − with almost no resistance. The open switch and backwards LED block current, and the motors each limit their own.",
+      "remember": "Short circuit = from + to − with almost nothing to limit the current."
+    },
+    {
+      "id": "wrong-socket",
+      "topic": "Theory",
+      "question": "You measure a motor's amps, then turn the dial to volts but leave the red lead in the amps socket. You touch the probes to a battery. What happens?",
+      "options": ["You make a short circuit through the meter", "You get a normal voltage reading", "You get a reading of 0 V, and nothing else", "The battery charges from the meter"],
+      "answer": 0,
+      "why": "The amps socket leads to a path with almost no resistance, whatever the dial says. Across a battery, that is a short. With luck, the meter's fuse blows.",
+      "remember": "Move the red lead back to the volts socket as soon as you finish measuring amps."
+    },
+    {
+      "id": "trace-first",
+      "topic": "Theory",
+      "question": "Before turning on a new circuit, you trace each path from + back to −. What are you checking for?",
+      "options": ["That every path passes through a switch", "That all the paths are the same length", "That every path goes through something that limits the current", "That every path has the same number of parts and wires in it"],
+      "answer": 2,
+      "why": "A path with only wires, batteries or an ammeter in it has nothing to limit the current. Finding it on paper costs nothing.",
+      "remember": "Trace from + to −. If you pass only through wires, sources or ammeters, do not turn it on."
+    },
+    {
+      "id": "led-legs-joined",
+      "topic": "Theory",
+      "question": "A stray wire joins the two legs of an LED. The LED's resistor is still in the loop. What happens?",
+      "options": ["The LED goes dark, and the resistor still limits the current", "The LED pops, because the stray wire brings it extra current", "The supply is shorted, because there is no resistance left", "The LED glows brighter, and the resistor goes cold"],
+      "answer": 0,
+      "why": "The current goes through the easy wire instead of the LED. The resistor is still in the path, so it now gets all the volts, but the current stays limited.",
+      "remember": "What a stray wire does depends on what it bypasses. Around the LED: dark. Around the resistor: pop."
+    },
+    {
+      "id": "short-what-limits",
+      "topic": "Theory",
+      "question": "A wire joins a battery's + and −. By Ohm's law, 0 Ω would mean endless current. What limits it in real life?",
+      "options": ["The number of volts printed on the battery's label", "The plastic coating on the wire", "Nothing, so the current really is endless", "The small resistance of the battery and wire"],
+      "answer": 3,
+      "why": "Real wires and batteries have a little resistance. It is enough to stop the current being endless, but not enough to stop things getting very hot.",
+      "remember": "Every real source has some internal resistance. It sets how bad a short circuit gets."
+    },
+    {
+      "id": "loop-reading",
+      "topic": "Calculations",
+      "question": "An ammeter is in a loop with a 15 V supply and a 600 Ω resistor. What does it read?",
+      "options": ["40 mA", "25 mA", "250 mA", "9 A"],
+      "answer": 1,
+      "why": "I = 15 ÷ 600 = 0.025 A, or 25 mA. The ammeter's own resistance is too small to matter.",
+      "remember": "Treat an ammeter in the loop as plain wire, and predict its reading with Ohm's law."
+    },
+    {
+      "id": "across-second",
+      "topic": "Calculations",
+      "question": "What does the voltmeter read?",
+      "diagram": "12V+ ── 100 Ω ──┬── 200 Ω ──┬── back to 12V−\n                └ voltmeter ┘",
+      "options": ["4 V", "6 V", "12 V", "8 V"],
+      "answer": 3,
+      "why": "The current is 12 ÷ (100 + 200) = 0.04 A. The meter is across the 200 Ω, so it reads 0.04 × 200 = 8 V. The other 4 V is across the 100 Ω.",
+      "remember": "Find the loop's current, then multiply by the resistor the meter is across."
+    },
+    {
+      "id": "before-split",
+      "topic": "Calculations",
+      "question": "What does the ammeter read?",
+      "diagram": "                 ┌── 30 Ω ──┐\n6V+ ── ammeter ──┤          ├── back to 6V−\n                 └── 20 Ω ──┘",
+      "options": ["0.5 A", "0.12 A", "0.2 A", "0.3 A"],
+      "answer": 0,
+      "why": "Each path gets 6 V: 6 ÷ 30 = 0.2 A and 6 ÷ 20 = 0.3 A. The meter is before the split, so it carries both: 0.5 A. Adding the ohms, as if in series, gives 0.12 A.",
+      "remember": "Before a split, an ammeter reads the total. Inside a branch, it reads only that branch."
+    },
+    {
+      "id": "stray-bypass",
+      "topic": "Calculations",
+      "question": "A 100 Ω and a 150 Ω resistor are in one loop on a 5 V supply. A stray wire then bypasses the 150 Ω. What happens to the current?",
+      "options": ["It goes from 20 mA to 33 mA", "It stays at 20 mA", "It goes from 20 mA to 50 mA", "It goes from 50 mA to 20 mA"],
+      "answer": 2,
+      "why": "Before: 5 ÷ 250 = 0.02 A. After: only the 100 Ω is left, so 5 ÷ 100 = 0.05 A, or 50 mA.",
+      "remember": "Bypassing a part removes its ohms from the loop, so the current goes up."
+    },
+    {
+      "id": "battery-inside",
+      "topic": "Calculations",
+      "question": "A 1.5 V battery has 0.3 Ω of resistance inside it. A thick wire joins its two ends. About how much current flows? (Count the wire as 0 Ω.)",
+      "options": ["0.45 A", "5 A", "0.2 A", "1.5 A"],
+      "answer": 1,
+      "why": "The only resistance left is the battery's own: 1.5 ÷ 0.3 = 5 A. That is a lot for a small battery, so it gets hot.",
+      "remember": "In a short circuit, divide the volts by the tiny resistance that remains."
+    },
+    {
+      "id": "ammeter-on-supply",
+      "topic": "Calculations",
+      "question": "An ammeter has 0.1 Ω of resistance and a 10 A fuse. Someone touches it across a 5 V supply that can deliver a lot of current. What does Ohm's law predict?",
+      "options": ["0.5 A, and the meter reads it safely", "0.02 A, too small to read", "10 A, exactly what the fuse allows", "50 A, so the fuse blows"],
+      "answer": 3,
+      "why": "5 ÷ 0.1 = 50 A, five times the fuse's rating. The fuse is there to save the meter from exactly this mistake.",
+      "remember": "An ammeter across a source is a short circuit, even at only 5 V."
+    },
+    {
+      "id": "voltmeter-current",
+      "topic": "Calculations",
+      "question": "A voltmeter has 10 MΩ of resistance (10,000,000 Ω). You put it across a 5 V supply. How much current goes through it?",
+      "options": ["0.0000005 A", "0.5 A", "0.002 A", "2 A"],
+      "answer": 0,
+      "why": "5 ÷ 10,000,000 = 0.0000005 A, half a millionth of an amp. That is why a voltmeter across a supply is safe.",
+      "remember": "A voltmeter across a supply is fine, because its huge resistance lets almost nothing through."
+    },
+    {
+      "id": "open-switch",
+      "topic": "Calculations",
+      "question": "The switch is open. What do the two voltmeters read: one across the 150 Ω resistor, and one across the switch?",
+      "diagram": "9V+ ── 150 Ω ── open switch ── back to 9V−",
+      "options": ["9 V and 0 V", "4.5 V and 4.5 V", "0 V and 9 V", "0 V and 0 V"],
+      "answer": 2,
+      "why": "No current flows, so the resistor uses 0 × 150 = 0 V. The volts around the loop must still add up to 9, so all 9 V is across the gap.",
+      "remember": "With no current, resistors drop 0 V, and the gap gets all the supply's volts."
+    },
+    {
+      "id": "volts-to-amps",
+      "topic": "Calculations",
+      "question": "You cannot break into a loop to measure its current. Instead, you put a voltmeter across its 50 Ω resistor, and it reads 2 V. How much current flows in the loop?",
+      "options": ["100 mA", "40 mA", "25 mA", "4 mA"],
+      "answer": 1,
+      "why": "I = V ÷ R = 2 ÷ 50 = 0.04 A, or 40 mA. In one loop, that is the current everywhere.",
+      "remember": "Measuring volts across a known resistor tells you the current without opening the loop."
+    },
+    {
+      "id": "motor-ohms",
+      "topic": "Calculations",
+      "question": "While a motor runs, an ammeter in its wire reads 0.3 A and a voltmeter across it reads 4.5 V. What resistance does the motor act like at that moment?",
+      "options": ["1.35 Ω", "0.067 Ω", "4.8 Ω", "15 Ω"],
+      "answer": 3,
+      "why": "R = V ÷ I = 4.5 ÷ 0.3 = 15 Ω. It changes with load: a harder working motor draws more amps, so it acts like fewer ohms.",
+      "remember": "One volts reading and one amps reading from the same part give you its ohms at that moment."
+    }
+  ]
+}

@@ -3,16 +3,26 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { store } from "../server/results";
-import { byTopic, clock, problems, score, shuffled, type Exam } from "../src/exam";
+import { byTopic, clock, problems, score, shuffled, stageTitle, type Exam } from "../src/exam";
 
 const TESTS = join(__dirname, "../tests");
-const load = (file: string): Exam => ({ id: file.replace(".json", ""), ...JSON.parse(readFileSync(join(TESTS, file), "utf8")) });
+/** Every test file and the stage folder it is in. */
+const PATHS = readdirSync(TESTS).flatMap((stage) => readdirSync(join(TESTS, stage)).map((file) => ({ stage, file })));
+const load = (file: string): Exam => ({ id: file.replace(".json", ""), ...JSON.parse(readFileSync(join(TESTS, PATHS.find((p) => p.file === file)!.stage, file), "utf8")) });
 
 describe("test files", () => {
-  it.each(readdirSync(TESTS))("%s has no mistakes", (file) => {
+  it.each(PATHS)("$stage/$file has no mistakes", ({ stage, file }) => {
+    expect(stage).toMatch(/^stage-\d+-[a-z0-9-]+$/);
     expect(file).toMatch(/^[a-z0-9-]+\.json$/);
     expect(problems(load(file))).toEqual([]);
   });
+
+  it("never uses a file name twice, because results are matched by it", () => {
+    const names = PATHS.map((p) => p.file);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("names a stage after its folder", () => expect(stageTitle("stage-2-motors-and-gears")).toBe("Stage 2: Motors and gears"));
 
   it("finds an answer that points at no option", () => {
     const exam = load("01-electricity.json");
@@ -41,6 +51,63 @@ describe("electricity answers, worked out again from the formulas", () => {
   it("unknown-led: only one resistor passes the worst case", () => {
     const q = exam.questions.find((x) => x.id === "unknown-led")!;
     expect(q.options.filter((o) => 8 / parseFloat(o) <= 0.02)).toEqual([q.options[q.answer]]);
+  });
+});
+
+/** One file per topic: half theory, half calculations. Every calculation is worked out again here. */
+describe("topic tests", () => {
+  const files = PATHS.map((p) => p.file).filter((f) => f.startsWith("topic-"));
+  const say = (n: number) => String(Number(n.toPrecision(3)));
+  const mA = (amps: number) => `${say(amps * 1000)} mA`;
+
+  it.each(files)("%s has 10 theory and 10 calculation questions in 15 minutes", (file) => {
+    const exam = load(file);
+    expect(exam.minutes).toBe(15);
+    for (const topic of ["Theory", "Calculations"]) expect(exam.questions.filter((q) => q.topic === topic)).toHaveLength(10);
+  });
+
+  const answers: Record<string, Record<string, string>> = {
+    "topic-01-volts-amps-ohms.json": {
+      "find-amps": mA(24 / 480),
+      "find-volts": `${say(0.15 * 40)} V`,
+      "find-ohms": `${say(12 / 0.8)} Ω`,
+      "kilo-ohms": mA(3.3 / 2200),
+      "lowest-ohms": `${say(5 / 0.25)} Ω`,
+      "label-trap": `${say(5 / 25)} A`,
+      "fewer-volts": `${say(3 / (9 / 0.6))} A`,
+      "most-current": [[50, 10], [80, 12], [20, 6], [12, 3]].sort((a, b) => b[1] / b[0] - a[1] / a[0]).map(([r, v]) => `${r} Ω on ${v} V`)[0],
+      "next-reading": `${say(7 / (4 / 0.1))} A`,
+      "too-hungry": `It tries to take ${say(6 / 3)} A, which overloads the supply`,
+    },
+    "topic-06-meters-short-circuits.json": {
+      "loop-reading": mA(15 / 600),
+      "across-second": `${say((12 / (100 + 200)) * 200)} V`,
+      "before-split": `${say(6 / 30 + 6 / 20)} A`,
+      "stray-bypass": `It goes from ${mA(5 / (100 + 150))} to ${mA(5 / 100)}`,
+      "battery-inside": `${say(1.5 / 0.3)} A`,
+      "ammeter-on-supply": `${say(5 / 0.1)} A, so the fuse blows`,
+      "voltmeter-current": `${(5 / 10_000_000).toFixed(7)} A`,
+      "open-switch": `${say(0 * 150)} V and ${say(9 - 0 * 150)} V`,
+      "volts-to-amps": mA(2 / 50),
+      "motor-ohms": `${say(4.5 / 0.3)} Ω`,
+    },
+    "topic-07-supplies-shared-ground.json": {
+      "six-cells": `${say(6 * 1.5)} V`,
+      "one-backwards": `${say(3 * 1.5 - 1.5)} V`,
+      "stacked-wrong": `${say(7.4 + 5)} V`,
+      "grounds-right": `${say(0 + 3.3)} V`,
+      "between-plus": `${say(12 - 5)} V`,
+      "two-cells-load": mA((2 * 1.5) / 40),
+      "smallest-supply": `5 V, ${[1, 1.5, 2].find((a) => a >= 4 * 0.35 + 0.2)} A`,
+      "how-many-servos": say(Math.floor(0.5 / 0.2)),
+      "cells-needed": say(12 / 1.5),
+      "spare-amps": `${say(6 * 0.45)} A, with ${say(4 - 6 * 0.45)} A spare`,
+    },
+  };
+
+  it.each(files)("%s: every calculation gives the marked answer", (file) => {
+    const marked = load(file).questions.filter((q) => q.topic === "Calculations").map((q) => [q.id, q.options[q.answer]]);
+    expect(Object.fromEntries(marked)).toEqual(answers[file]);
   });
 });
 

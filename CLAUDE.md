@@ -20,14 +20,16 @@ https://www.instagram.com/reel/DhSk7GUAUOd/
 
 ## Where things stand
 
-Last updated: 2026-12-29
+Last updated: 2027-01-01
 
 - **Current stage: 1 (electricity).** The Circuit Lab part is done. No measurements on real parts yet.
 - `ROADMAP.md` has the checklist and target dates for every stage. Tick items off there as I finish them.
 - I don't have the cardboard robot or its parts with me, so I'm practising with circuits in Circuit Lab.
 - Still unknown: the model of my servos, and which board and shield I have. Ask me for a close-up photo once I have them.
-- `test-exam/` has a 15-minute test on stage 1's electricity. My scores are in `test-exam/results/`: read them to see what to review with me.
-- **Next step:** choose a multimeter and small parts for the first real measurements.
+- `test-exam/` has a 15-minute test on stage 1's electricity, and one test per topic: 1, 6 and 7 of 10 are written (list in `ROADMAP.md`). My scores are in `test-exam/results/`: read them to see what to review with me.
+- I am also working through eight electronics areas from a typical mechatronics program (checklist in `ROADMAP.md`). Started with area 1, Kirchhoff's laws.
+- I ordered an ELEGOO UNO R3 Super Starter Kit ($60 CAD), due about 2027-01-04. It is for learning and is not part of the arm. It has no multimeter, and probably no capacitors.
+- **Next step:** choose a multimeter, ideally to arrive with the kit, for the first real measurements.
 
 ## Learning plan
 
@@ -44,7 +46,7 @@ Roughly 3-4 months at 4-6 hours a week.
 
 ## Decisions already made
 
-- **Separate parts, not a kit**, because I want to learn from choosing each one.
+- **Separate parts for the arm, not an arm kit**, because I want to learn from choosing each one.
 - **Buy in stages.** One motor first, and the other five only after it works.
 - **One arm (the follower).** A second "leader" arm can come later.
 - **7.4V motors:** six Feetech STS3215, 1/345 gear (C001), with a 5V 4A supply and a Waveshare bus servo board, as in the official parts list.
@@ -68,10 +70,10 @@ Assembly guide: https://huggingface.co/docs/lerobot/so101
 | `circuit-lab/tests/` | Automated tests for the circuit math, wire drawing, copying groups and saving circuits |
 | `circuit-lab/sounds/` | Computer-generated electricity sounds (mains hum and electric arc). Not used by the app yet |
 | `test-exam/` | TypeScript web app for timed multiple choice tests on any part of this project. Shows the score, what I got wrong and what to remember |
-| `test-exam/tests/` | The tests, one JSON file each (`01-electricity.json`...). `test-exam/README.md` explains how to add one. Use new numbers and situations, not ones from our chats |
+| `test-exam/tests/` | The tests, one folder per stage (`stage-1-electricity/`) and one JSON file each. `01-electricity.json` is the general test for stage 1, and `topic-NN-...json` covers one topic: 20 questions in 15 minutes, half theory and half calculations. `test-exam/README.md` explains how to add one. Use new numbers and situations, not ones from our chats |
 | `test-exam/results/` | One file for each finished attempt |
 | `notes/` | My learning notes, one file per topic. Claude writes the questions, I write the answers |
-| `.claude/` | Settings for Claude, including how to start Circuit Lab and Test Exam in the Browser pane |
+| `.claude/` | Settings for Claude (only on my computer, not in git): how to start Circuit Lab and Test Exam in the Browser pane, and `skills/teach/`, which adds this project's teaching details to my personal `understand-me` skill |
 
 Run these from this folder:
 
@@ -86,7 +88,11 @@ Circuit Lab's limits are simplified for teaching. Use real datasheets for anythi
 
 ## How to help me
 
-- Teach, don't just hand over answers. Let me predict a result first, then check it.
+- **Use the `teach` skill** (and my personal `understand-me` skill, if it is installed) whenever you explain something, check my understanding or my answers, or make me a visual or an exercise.
+- Teach, don't just hand over answers. Let me predict a result before an experiment, then check it.
+- Show things that move or change with an animation or drawing the first time, without waiting for me to ask.
+- Say where every number comes from, and give me a way to check it myself.
+- Ask at most one question at the end of a reply. Put practice in a proper numbered exercise instead.
 - Before I touch real electronics, go over safety: unplug before rewiring, never short red to brown,
   and never put a multimeter in amps mode across a power source.
 - After a session, help me write notes: what I expected, what happened, what I got wrong, and what I still want to know.

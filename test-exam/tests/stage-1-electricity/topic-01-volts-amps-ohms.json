@@ -1,0 +1,187 @@
+{
+  "title": "Topic 1: Volts, amps, ohms",
+  "description": "What volts, amps and ohms are, what supply ratings mean, and Ohm's law in all three forms. 10 theory and 10 calculation questions. Have paper and a calculator ready.",
+  "minutes": 15,
+  "questions": [
+    {
+      "id": "shelf-battery",
+      "topic": "Theory",
+      "question": "A charged 12 V battery sits on a shelf with nothing connected to it. Which is true?",
+      "options": ["There are 12 V between its ends, and no current flows", "There are 0 V between its ends until something is connected", "A small current flows out of + and into the air", "12 A is stored inside, waiting for a wire"],
+      "answer": 0,
+      "why": "Volts are a push between two points, and the push is there even when nothing can move. Current needs a complete loop, and the shelf does not give it one.",
+      "remember": "Voltage can exist without current. Current cannot flow without a complete loop."
+    },
+    {
+      "id": "amps-meaning",
+      "topic": "Theory",
+      "question": "A cable carries 2 A. What does that number tell you?",
+      "options": ["How hard the charge is being pushed", "How much charge passes a point each second", "How much energy the cable has used so far", "How quickly each electron travels"],
+      "answer": 1,
+      "why": "Amps are a rate of flow, like litres per second in a pipe. The push is volts. Each electron actually drifts very slowly.",
+      "remember": "Amps = how much charge passes per second. Volts = the push behind it."
+    },
+    {
+      "id": "bigger-supply",
+      "topic": "Theory",
+      "question": "A robot hand works well on a 6 V, 2 A supply. You swap it for a 6 V, 10 A supply. What changes for the hand?",
+      "options": ["It gets five times the current and may burn", "It moves five times faster", "Nothing, it draws the same current as before", "It gets 30 V instead of 6 V"],
+      "answer": 2,
+      "why": "The volts are the same and the hand is the same, so the current is the same. The 10 A is only the most the new supply could give.",
+      "remember": "A supply's amp rating is a limit. The part decides how much it takes."
+    },
+    {
+      "id": "match-label",
+      "topic": "Theory",
+      "question": "You need a new supply for a sensor board marked \"9 V, 0.3 A\". How do you use those two numbers?",
+      "options": ["The volts can be higher, but the amps must match exactly", "Both must match exactly", "Neither matters if the plug fits", "The volts must match, and the amps must be 0.3 A or more"],
+      "answer": 3,
+      "why": "Too many volts would push too much current through the board. Spare amps do no harm, because the board only takes what it needs.",
+      "remember": "Match the volts. For amps, equal or more is fine."
+    },
+    {
+      "id": "plastic-coat",
+      "topic": "Theory",
+      "question": "Why are copper wires covered in plastic?",
+      "options": ["Plastic has a very high resistance, so current stays in the copper", "Plastic lowers the resistance of the copper inside", "Plastic stores charge for when it is needed", "Plastic turns the heat into extra voltage"],
+      "answer": 0,
+      "why": "Plastic is an insulator: almost no current can pass through it. That stops bare wires from touching and making an accidental path.",
+      "remember": "Conductors, like copper, let current through easily. Insulators, like plastic, almost completely block it."
+    },
+    {
+      "id": "everything-resists",
+      "topic": "Theory",
+      "question": "Which statement about resistance is right?",
+      "options": ["Only resistors have resistance", "Copper has exactly zero resistance", "Copper has a little, and dry wood has a huge amount", "Wood has no resistance, because no current flows in it"],
+      "answer": 2,
+      "why": "Ordinary materials all resist current to some extent. Copper resists very little, so we often round it to 0 Ω. Dry wood resists so much that almost nothing flows.",
+      "remember": "Everything ordinary has some resistance. \"0 Ω wire\" is a useful rounding."
+    },
+    {
+      "id": "triple-volts",
+      "topic": "Theory",
+      "question": "A resistor stays the same, but you triple the volts across it. What happens to the current?",
+      "options": ["It drops to a third", "It triples", "It stays the same, because the resistor is the same", "It becomes nine times bigger"],
+      "answer": 1,
+      "why": "I = V ÷ R. With R fixed, the current follows the volts: three times the push gives three times the flow. Nine times is what happens to the heat.",
+      "remember": "With the same resistance, volts and amps rise and fall together."
+    },
+    {
+      "id": "narrow-pipe",
+      "topic": "Theory",
+      "question": "In the water picture, a pump pushes water around a loop of pipe. You replace one section with a narrower pipe and keep the same pump. What is the matching change in a circuit?",
+      "options": ["More volts from the battery, so more amps", "Fewer volts from the battery, so fewer amps", "Less resistance, so more amps", "More resistance, so fewer amps"],
+      "answer": 3,
+      "why": "The pump is the battery, and it has not changed. The narrow pipe is a bigger resistance, so less flows.",
+      "remember": "Pump = battery, pressure difference = volts, flow = amps, narrow pipe = resistance."
+    },
+    {
+      "id": "known-before",
+      "topic": "Theory",
+      "question": "You plan to connect one 330 Ω resistor to a 9 V battery. Which number is decided by the circuit, rather than printed on a part?",
+      "options": ["The current in the loop", "The battery's volts", "The resistor's ohms", "None of them, you can only find out by turning it on"],
+      "answer": 0,
+      "why": "The 9 V and 330 Ω are known before you build anything. Together they decide the current, and you can work it out safely on paper first.",
+      "remember": "Parts give you volts and ohms. The circuit decides the amps, and you can predict them."
+    },
+    {
+      "id": "used-up",
+      "topic": "Theory",
+      "question": "In a single loop, 40 mA flows into a resistor. What comes out of the other side?",
+      "options": ["Less than 40 mA, because the resistor uses some up", "0 mA, because the resistor turns it all into heat", "40 mA, but at a lower voltage", "40 mA, at the same voltage"],
+      "answer": 2,
+      "why": "Current is not used up: what flows in flows out. The energy the charge carries is what turns into heat, and that shows up as a drop in volts.",
+      "remember": "A resistor uses up volts, not amps."
+    },
+    {
+      "id": "find-amps",
+      "topic": "Calculations",
+      "question": "How much current flows through a 480 Ω resistor connected across 24 V?",
+      "options": ["20 A", "50 mA", "5 mA", "500 mA"],
+      "answer": 1,
+      "why": "I = V ÷ R = 24 ÷ 480 = 0.05 A, which is 50 mA. Dividing the wrong way round gives 20.",
+      "remember": "I = V ÷ R. To turn amps into milliamps, multiply by 1000."
+    },
+    {
+      "id": "find-volts",
+      "topic": "Calculations",
+      "question": "A 40 Ω part has 0.15 A flowing through it. How many volts are across it?",
+      "options": ["267 V", "0.6 V", "60 V", "6 V"],
+      "answer": 3,
+      "why": "V = I × R = 0.15 × 40 = 6 V.",
+      "remember": "V = I × R. Use the amps and ohms of the same part."
+    },
+    {
+      "id": "find-ohms",
+      "topic": "Calculations",
+      "question": "A small heater draws 0.8 A from a 12 V supply. What resistance does it act like?",
+      "options": ["15 Ω", "9.6 Ω", "0.067 Ω", "150 Ω"],
+      "answer": 0,
+      "why": "R = V ÷ I = 12 ÷ 0.8 = 15 Ω. Multiplying instead gives 9.6, which is its watts.",
+      "remember": "R = V ÷ I. Measure volts and amps, and you can work out the ohms."
+    },
+    {
+      "id": "kilo-ohms",
+      "topic": "Calculations",
+      "question": "A 2.2 kΩ resistor (2200 Ω) is connected across 3.3 V. How much current flows?",
+      "options": ["1.5 A", "7.3 mA", "1.5 mA", "0.67 mA"],
+      "answer": 2,
+      "why": "3.3 ÷ 2200 = 0.0015 A, or 1.5 mA. Using 2.2 instead of 2200 gives 1.5 A, which is 1000 times too much.",
+      "remember": "k means 1000. Volts ÷ kΩ gives the answer in milliamps."
+    },
+    {
+      "id": "lowest-ohms",
+      "topic": "Calculations",
+      "question": "A part can take at most 0.25 A. It will be connected straight across 5 V. What is the lowest resistance it can safely have?",
+      "options": ["1.25 Ω", "20 Ω", "200 Ω", "0.05 Ω"],
+      "answer": 1,
+      "why": "R = V ÷ I = 5 ÷ 0.25 = 20 Ω. With fewer ohms, more than 0.25 A would flow. 200 Ω would be safe too, but it is not the lowest.",
+      "remember": "To find the smallest safe resistance, divide the volts by the largest current allowed."
+    },
+    {
+      "id": "label-trap",
+      "topic": "Calculations",
+      "question": "A gripper acts like 25 Ω. You power it from a supply marked 5 V, 4 A. How much current flows?",
+      "options": ["4 A", "1.25 A", "5 A", "0.2 A"],
+      "answer": 3,
+      "why": "I = 5 ÷ 25 = 0.2 A. The 4 A on the label is not part of the calculation. It only tells you the supply can easily manage this.",
+      "remember": "Work out the amps from volts and ohms, then compare them with the label."
+    },
+    {
+      "id": "fewer-volts",
+      "topic": "Calculations",
+      "question": "A resistor draws 0.6 A from 9 V. How much will it draw from 3 V?",
+      "options": ["0.2 A", "1.8 A", "0.6 A", "0.3 A"],
+      "answer": 0,
+      "why": "Its resistance is 9 ÷ 0.6 = 15 Ω. At 3 V, 3 ÷ 15 = 0.2 A. Or: a third of the volts gives a third of the amps.",
+      "remember": "A resistor keeps its ohms when the volts change. Find R first, then use it again."
+    },
+    {
+      "id": "most-current",
+      "topic": "Calculations",
+      "question": "Each resistor is connected to its own supply. Which one carries the most current?",
+      "options": ["50 Ω on 10 V", "80 Ω on 12 V", "20 Ω on 6 V", "12 Ω on 3 V"],
+      "answer": 2,
+      "why": "10 ÷ 50 = 0.2 A, 12 ÷ 80 = 0.15 A, 6 ÷ 20 = 0.3 A and 3 ÷ 12 = 0.25 A. Neither the most volts nor the fewest ohms wins alone.",
+      "remember": "Current depends on volts and ohms together, so work out V ÷ R for each one."
+    },
+    {
+      "id": "next-reading",
+      "topic": "Calculations",
+      "question": "You test a resistor. At 2 V it draws 0.05 A, and at 4 V it draws 0.1 A. What should it draw at 7 V?",
+      "options": ["0.15 A", "0.175 A", "0.2 A", "0.35 A"],
+      "answer": 1,
+      "why": "2 ÷ 0.05 = 40 Ω, and 4 ÷ 0.1 = 40 Ω as well. At 7 V: 7 ÷ 40 = 0.175 A.",
+      "remember": "If V ÷ I gives the same ohms each time, you can predict any other voltage."
+    },
+    {
+      "id": "too-hungry",
+      "topic": "Calculations",
+      "question": "A motor acts like 3 Ω. You connect it to a supply marked 6 V, 1.5 A. What happens?",
+      "options": ["It takes 0.5 A, and the supply copes easily", "It takes exactly 1.5 A, because that is the rating", "It takes 18 A, and the motor explodes", "It tries to take 2 A, which overloads the supply"],
+      "answer": 3,
+      "why": "6 ÷ 3 = 2 A, and the supply is only built for 1.5 A. Its volts may sag, or it may shut off or overheat.",
+      "remember": "Work out the current first. The supply's rating has to be higher than that."
+    }
+  ]
+}

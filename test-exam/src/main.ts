@@ -1,11 +1,18 @@
 /** The three screens: the list of tests, the test itself and the result. */
 import "./style.css";
-import { byTopic, clock, isRight, problems, score, shuffled, type Answers, type Exam, type Question, type Result } from "./exam";
+import { byTopic, clock, isRight, problems, score, shuffled, stageTitle, type Answers, type Exam, type Question, type Result } from "./exam";
 
-/** Every file in tests/. Adding a file there adds a test here. */
-const EXAMS: Exam[] = Object.entries(import.meta.glob<Omit<Exam, "id">>("../tests/*.json", { eager: true, import: "default" }))
-  .map(([path, e]) => ({ ...e, id: path.split("/").pop()!.replace(".json", "") }))
-  .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
+/** Every file in tests/, with the stage folder it is in. Adding a file there adds a test here. */
+const TESTS: { stage: string; exam: Exam }[] = Object.entries(import.meta.glob<Omit<Exam, "id">>("../tests/*/*.json", { eager: true, import: "default" }))
+  .map(([path, e]) => {
+    const [stage, file] = path.split("/").slice(-2);
+    return { stage, exam: { ...e, id: file.replace(".json", "") } };
+  })
+  .sort((a, b) => `${a.stage}/${a.exam.id}`.localeCompare(`${b.stage}/${b.exam.id}`, "en", { numeric: true }));
+const EXAMS = TESTS.map((t) => t.exam);
+const STAGES = [...new Set(TESTS.map((t) => t.stage))];
+/** Stages you have folded away. Forgotten when the page is reloaded. */
+const folded = new Set<string>();
 
 /** A test you have started. Kept in the browser, so a refresh doesn't lose it. The clock keeps running. */
 interface Running { examId: string; startedAt: number; orders: Record<string, number[]>; answers: Answers }
@@ -59,22 +66,40 @@ async function home() {
     h("header", { className: "top" }, h("h1", {}, "Test Exam")),
     h("main", {},
       failed && h("p", { className: "warning" }, "Your past results could not be loaded. Is the app still running in the terminal?"),
-      ...EXAMS.map((exam) => card(exam, results.filter((r) => r.examId === exam.id))),
+      ...STAGES.map((stage) => stageBox(stage, results)),
       !EXAMS.length && h("p", {}, "There are no tests yet. Add one to the tests folder."),
     ),
   );
 }
 
+/** One stage: its general test first, then its topic tests. */
+function stageBox(stage: string, results: Result[]) {
+  const exams = TESTS.filter((t) => t.stage === stage).map((t) => t.exam);
+  const topics = exams.filter((e) => e.id.startsWith("topic-"));
+  const general = exams.filter((e) => !topics.includes(e));
+  const taken = exams.filter((e) => results.some((r) => r.examId === e.id)).length;
+  const cards = (list: Exam[]) => list.map((e) => card(e, results.filter((r) => r.examId === e.id)));
+  const box = h("details", { className: "stage", open: !folded.has(stage) },
+    h("summary", {}, h("h2", {}, stageTitle(stage)), h("span", { className: "soft" }, `${exams.length} ${exams.length === 1 ? "test" : "tests"}, ${taken} taken`)),
+    h("div", { className: "tests" },
+      ...cards(general),
+      topics.length > 0 && h("h3", {}, "One topic at a time"),
+      ...cards(topics)),
+  );
+  box.ontoggle = () => { if (box.open) folded.delete(stage); else folded.add(stage); };
+  return box;
+}
+
 function card(exam: Exam, results: Result[]) {
   const wrong = problems(exam);
   return h("section", { className: "card" },
-    h("h2", {}, exam.title),
+    h("h3", {}, exam.title),
     h("p", {}, exam.description),
     wrong.length
       ? h("p", { className: "warning" }, `This test file has mistakes: ${wrong.join("; ")}.`)
       : h("p", { className: "soft" }, `${exam.questions.length} questions, ${exam.minutes} minutes. The clock starts right away.`),
     !wrong.length && h("button", { className: "main", onclick: () => start(exam) }, results.length ? "Take it again" : "Start test"),
-    results.length > 0 && h("h3", {}, "Past results"),
+    results.length > 0 && h("h4", {}, "Past results"),
     results.length > 0 && h("ul", { className: "past" }, ...results.map((r) =>
       h("li", {}, h("button", { onclick: () => result(exam, r) }, h("b", {}, `${r.score} / ${r.total}`), h("span", {}, when(r.finishedAt)), h("span", { className: "soft" }, "Review"))))),
   );

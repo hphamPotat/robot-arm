@@ -1,0 +1,188 @@
+{
+  "title": "Topic 7: Supplies and shared ground",
+  "description": "Batteries in series, why grounds are joined, the servo's three wires, and choosing a supply. 10 theory and 10 calculation questions. Have paper and a calculator ready.",
+  "minutes": 15,
+  "questions": [
+    {
+      "id": "why-join",
+      "topic": "Theory",
+      "question": "A board sends a signal to a servo that has its own supply. What does joining the board's GND to the supply's − do?",
+      "options": ["It lets the supply charge the board", "It doubles the signal's volts", "It gives both the same 0 V point, and the signal a way back", "It lets the board power the servo's motor"],
+      "answer": 2,
+      "why": "\"The signal is 5 V\" only means something compared with a shared 0 V. The joined wire also completes the loop for the signal.",
+      "remember": "Shared ground = both sides agree on 0 V."
+    },
+    {
+      "id": "two-points",
+      "topic": "Theory",
+      "question": "Someone says, \"This pin is at 5 V.\" What is missing from that sentence?",
+      "options": ["Compared with which other point", "How many amps the pin is rated for", "Which way the electrons move", "How long the pin has been on"],
+      "answer": 0,
+      "why": "Volts are always a difference between two points, like height. On a board, people usually mean \"compared with GND\" and do not say it.",
+      "remember": "A voltage always needs two points. If only one is named, the other is usually ground."
+    },
+    {
+      "id": "orange-wire",
+      "topic": "Theory",
+      "question": "A typical hobby servo has a red, a brown and an orange wire. What does the orange one do?",
+      "options": ["It carries the return current from the motor", "It is a spare + wire for heavy loads", "It sends the motor's power when it is stuck", "It carries the signal that says which angle to go to"],
+      "answer": 3,
+      "why": "Red and brown carry the motor's power: + and ground. Orange carries only a control signal, with almost no current.",
+      "remember": "Red = +, brown = ground, orange = signal."
+    },
+    {
+      "id": "constant-signal",
+      "topic": "Theory",
+      "question": "You connect a real servo's orange wire to the board's 5V pin instead of a signal pin. Red and brown are right. What should you expect?",
+      "options": ["It turns to its largest angle, because 5 V is the maximum", "It gets no proper angle command, because 5V never pulses", "It spins twice as fast, because it gets power twice", "It makes a short circuit between orange and red"],
+      "answer": 1,
+      "why": "A servo reads the length of quick on/off pulses. A pin that is always on has no pulses, so it carries no angle.",
+      "remember": "A servo's angle is in the length of the pulses, not in how many volts the signal has."
+    },
+    {
+      "id": "series-safe",
+      "topic": "Theory",
+      "question": "Three 1.5 V batteries in series run a small lamp, and together they measure 4.5 V. Is any battery being overloaded by the 4.5 V?",
+      "options": ["No, each one still only adds its own 1.5 V", "Yes, each one now has to handle 4.5 V", "Yes, but only the one in the middle", "No, because batteries in series share 1.5 V"],
+      "answer": 0,
+      "why": "Each battery lifts the charge by its own 1.5 V, like three steps of a staircase. What harms batteries is a path with nothing to limit the current.",
+      "remember": "Sources in series add their volts. Stacking them is normal. Shorting them is the danger."
+    },
+    {
+      "id": "gnd-to-plus",
+      "topic": "Theory",
+      "question": "By mistake, a board's GND is joined to a servo supply's +. Why does the servo's signal input get too many volts?",
+      "options": ["The supply's amps are added to the board's volts", "The board's GND pin makes extra volts of its own", "The board now sits on top of the supply, so their volts stack", "The signal wire gets shorter, so it loses fewer volts"],
+      "answer": 2,
+      "why": "The servo measures its signal from the supply's −. The board's 0 V has been lifted to the supply's +, and the signal is higher still.",
+      "remember": "Ground to ground puts both on the same floor. Ground to + stacks one on top of the other."
+    },
+    {
+      "id": "both-plus",
+      "topic": "Theory",
+      "question": "A 5 V board and a 6 V servo supply already share a ground. A friend also joins their + ends \"to be safe\". What is the problem?",
+      "options": ["The ground wire stops working, because current prefers the + wire between them", "Nothing, more connections are always better", "The servo would get 11 V", "The two + ends disagree, so current can be forced from one into the other"],
+      "answer": 3,
+      "why": "With both grounds joined, one + sits at 5 V and the other at 6 V. A wire between them has 1 V across it and almost no resistance.",
+      "remember": "Join the grounds. Keep the + ends of different supplies apart."
+    },
+    {
+      "id": "board-pin-power",
+      "topic": "Theory",
+      "question": "Why should six servos not be powered from an Arduino's 5V pin?",
+      "options": ["The pin gives the wrong number of volts for any servo", "The pin can only give a small current, and six servos need much more", "The pin only carries a signal, so it cannot give any power at all", "The servos would send their signals back to each other"],
+      "answer": 1,
+      "why": "The volts are fine, but the board can only supply about half an amp from USB. Six working servos can want several times that.",
+      "remember": "Volts can match and the supply can still be too weak. Check the amps as well."
+    },
+    {
+      "id": "twelve-on-seven",
+      "topic": "Theory",
+      "question": "Someone connects a 12 V, 4 A supply to motors made for 7.4 V and says, \"It's fine, it's the same 4 A.\" What is wrong with that?",
+      "options": ["The extra volts push more current than the motors are made for", "Nothing, the amp rating protects the motors", "The motors would only run more slowly", "The supply would notice the motors and lower itself to 7.4 V"],
+      "answer": 0,
+      "why": "The supply sets the volts, and the motors decide the amps. At 12 V they take more current and heat up. The 4 A is a limit for the supply, not protection for the motors.",
+      "remember": "Never give a part more volts than it is made for. The amp rating does not make it safe."
+    },
+    {
+      "id": "separate-packs",
+      "topic": "Theory",
+      "question": "Two battery packs sit on a table with no wire between them. You put a voltmeter from the + of pack A to the − of pack B. What does it show?",
+      "options": ["The volts of pack A", "The volts of both packs added together", "No meaningful voltage, because the packs share no point", "The volts of pack B, but negative"],
+      "answer": 2,
+      "why": "Each pack only sets the volts between its own two ends. With nothing joining them, neither has a fixed level compared with the other.",
+      "remember": "Two separate sources have no fixed voltage between them until they share a point."
+    },
+    {
+      "id": "six-cells",
+      "topic": "Calculations",
+      "question": "A holder has six 1.5 V batteries in series. How many volts does it give?",
+      "options": ["1.5 V", "9 V", "7.5 V", "0.25 V"],
+      "answer": 1,
+      "why": "In series, the volts add: 6 × 1.5 = 9 V.",
+      "remember": "Batteries in series: add the volts."
+    },
+    {
+      "id": "one-backwards",
+      "topic": "Calculations",
+      "question": "Four 1.5 V batteries are in series, but one was put in backwards, so it pushes against the others. How many volts are left?",
+      "options": ["6 V", "4.5 V", "0 V", "3 V"],
+      "answer": 3,
+      "why": "Three push forwards: 4.5 V. One pushes back with 1.5 V. That leaves 4.5 − 1.5 = 3 V. Just removing it from the sum gives 4.5 V, but it also works against the others.",
+      "remember": "A backwards battery subtracts its volts, so one mistake costs you two batteries' worth."
+    },
+    {
+      "id": "stacked-wrong",
+      "topic": "Calculations",
+      "question": "A board's GND is wrongly joined to the + of a 7.4 V supply. Its signal pin is 5 V above its GND. How many volts are there from the supply's − to the signal pin?",
+      "diagram": "supply − ── 7.4 V ── supply + = board GND ── 5 V ── signal pin",
+      "options": ["12.4 V", "7.4 V", "5 V", "2.4 V"],
+      "answer": 0,
+      "why": "Going up from the supply's −: 7.4 V to its +, which is also the board's GND, then 5 V more. 7.4 + 5 = 12.4 V.",
+      "remember": "Walk from one point to the other and add each step up."
+    },
+    {
+      "id": "grounds-right",
+      "topic": "Calculations",
+      "question": "A 3.3 V board and a 7.4 V servo supply have their grounds joined correctly. The board's signal pin is on. How many volts are there from the supply's − to the signal pin?",
+      "options": ["10.7 V", "4.1 V", "3.3 V", "7.4 V"],
+      "answer": 2,
+      "why": "The supply's − and the board's GND are now the same point. The signal is 3.3 V above it. The 7.4 V is on a different wire.",
+      "remember": "With grounds joined, each voltage is counted up from the same 0 V, and nothing stacks."
+    },
+    {
+      "id": "between-plus",
+      "topic": "Calculations",
+      "question": "A 12 V supply and a 5 V supply have their − ends joined. How many volts does a voltmeter show between the two + ends?",
+      "options": ["17 V", "7 V", "0 V", "8.5 V"],
+      "answer": 1,
+      "why": "One + is 12 V above the shared ground and the other is 5 V above it. The difference is 12 − 5 = 7 V.",
+      "remember": "With a shared ground, subtract to find the volts between two points."
+    },
+    {
+      "id": "two-cells-load",
+      "topic": "Calculations",
+      "question": "Two 1.5 V batteries in series are connected to a 40 Ω resistor. How much current flows?",
+      "options": ["37.5 mA", "120 mA", "13.3 mA", "75 mA"],
+      "answer": 3,
+      "why": "The batteries add up to 3 V, and 3 ÷ 40 = 0.075 A, or 75 mA. Using only one battery gives 37.5 mA.",
+      "remember": "Add the sources first, then use Ohm's law."
+    },
+    {
+      "id": "smallest-supply",
+      "topic": "Calculations",
+      "question": "Four servos draw 0.35 A each, and a board draws 0.2 A. Everything runs on 5 V. Which is the smallest supply that works?",
+      "options": ["5 V, 2 A", "5 V, 1 A", "5 V, 1.5 A", "12 V, 3 A"],
+      "answer": 0,
+      "why": "4 × 0.35 = 1.4 A, plus 0.2 A makes 1.6 A. 1.5 A is just too little. The 12 V supply has enough amps, but too many volts.",
+      "remember": "Add up every part's amps, match the volts, then pick a supply with amps to spare."
+    },
+    {
+      "id": "how-many-servos",
+      "topic": "Calculations",
+      "question": "A board's 5V pin can give 0.5 A. Each small servo draws 0.2 A. How many servos can it run at once without going over?",
+      "options": ["1", "5", "2", "3"],
+      "answer": 2,
+      "why": "Two draw 0.4 A, which fits. Three would draw 0.6 A, which is too much. 0.5 ÷ 0.2 = 2.5, and you round down.",
+      "remember": "When dividing a limit between parts, always round down."
+    },
+    {
+      "id": "cells-needed",
+      "topic": "Calculations",
+      "question": "You want 12 V from 1.5 V batteries. How many do you need in series?",
+      "options": ["6", "8", "18", "10"],
+      "answer": 1,
+      "why": "12 ÷ 1.5 = 8 batteries.",
+      "remember": "Batteries needed in series = the volts you want ÷ the volts of one."
+    },
+    {
+      "id": "spare-amps",
+      "topic": "Calculations",
+      "question": "A 5 V, 4 A supply runs six motors that draw 0.45 A each. How much current does the supply deliver, and how much is spare?",
+      "options": ["4 A, with nothing spare", "0.45 A, with 3.55 A spare", "2.4 A, with 1.6 A spare", "2.7 A, with 1.3 A spare"],
+      "answer": 3,
+      "why": "6 × 0.45 = 2.7 A, and 4 − 2.7 = 1.3 A is left. Motors draw more when they are stuck, so the spare amps matter.",
+      "remember": "Delivered current = what the parts add up to. Spare = rating minus that."
+    }
+  ]
+}

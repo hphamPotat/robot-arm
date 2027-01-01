@@ -1,6 +1,6 @@
 # Roadmap: building the SO-101 robot arm
 
-Last updated: 2026-12-28
+Last updated: 2027-01-01
 
 **Now:** stage 1 of 6. **Goal:** an arm that picks up an object, around mid-April 2027.
 
@@ -32,7 +32,8 @@ To tick a box, change `[ ]` to `[x]`.
 **Real parts**
 
 - [ ] Buy a multimeter (fuses on both current sockets)
-- [ ] Buy small parts: breadboard, wires, resistors, LEDs, AA battery holder
+- [x] Order small parts: ELEGOO UNO R3 Super Starter Kit, $60 CAD (ordered 2026-12-31, due about 2027-01-04)
+- [ ] Check the kit against its parts list when it arrives
 - [ ] Measure a battery's voltage and a resistor's ohms
 - [ ] Build the LED loop and compare its volts and amps with my prediction
 
@@ -42,6 +43,45 @@ To tick a box, change `[ ]` to `[x]`.
 - [ ] Write up the mistakes: ammeter across the resistor, ammeter across the supply, GND joined to +, batteries shorted
 
 **Done when:** I can predict a real circuit's current, measure it safely, and explain any difference.
+
+## Topic tests (in Test Exam)
+
+One test per topic: 20 questions in 15 minutes, half theory and half calculations. Tick a topic when I've taken its test and reviewed my mistakes.
+
+- [ ] 1. Volts, amps, ohms (ready to take)
+- [ ] 2. Series and parallel
+- [ ] 3. Kirchhoff's laws
+- [ ] 4. Power and heat
+- [ ] 5. LEDs
+- [ ] 6. Meters and short circuits (ready to take)
+- [ ] 7. Supplies and shared ground (ready to take)
+- [ ] 8. Fuses
+- [ ] 9. Wires and voltage drop (after I've practised wire resistance)
+- [ ] 10. The arm's wiring
+
+Voltage dividers and AC get a test after their lessons.
+
+## Electronics course (alongside the stages)
+
+The electronics areas a mechatronics program usually covers, at a beginner level. Added 2026-12-30.
+One lesson each to start: predict, check, then write one line of notes. This does not delay ordering parts.
+
+- [ ] **1. Circuit analysis**
+  - [x] Kirchhoff's current and voltage laws (solved a mixed series and parallel circuit on paper, 2026-12-30)
+  - [ ] **Up next:** voltage drop. Why a battery's volts sag when motors are added
+  - [ ] Resistivity: work out a wire's resistance from its length and thickness (R = ρ × L ÷ A), then the volts it loses (introduced 2026-12-31, not practised yet)
+  - [ ] Voltage dividers and the potentiometer. How a basic servo senses its angle
+  - [ ] AC: RMS, peak and frequency, and how a supply turns it into DC (introduced, not practised yet)
+  - [ ] Short test on area 1
+- [ ] **2. Electronic parts:** capacitors, diodes, transistors as switches, op-amps
+- [ ] **3. Digital electronics:** binary, logic gates, memory, timing
+- [ ] **4. Microcontrollers:** inputs and outputs, PWM, sending data between devices
+- [ ] **5. Sensors:** position, force and temperature, turning a voltage into a number, noise
+- [ ] **6. Motors and drives:** DC, stepper and servo motors, H-bridges (with stage 2)
+- [ ] **7. Power electronics:** batteries and watt-hours, voltage converters, heat, protection
+- [ ] **8. Control systems:** feedback and PID (with stage 2, once a motor is moving)
+
+**Done when:** I can explain each area in my own words and point to where the arm uses it, or say that it doesn't.
 
 ## Stage 2: Motors and gears
 

@@ -50,6 +50,14 @@ export function problems(exam: Exam): string[] {
   return found;
 }
 
+/** A stage's name, from its folder: "stage-1-electricity" becomes "Stage 1: Electricity". */
+export function stageTitle(folder: string): string {
+  const [, number, name] = folder.match(/^stage-(\d+)-(.+)$/) ?? [];
+  if (!name) return folder;
+  const words = name.replaceAll("-", " ");
+  return `Stage ${number}: ${words[0].toUpperCase()}${words.slice(1)}`;
+}
+
 export const isRight = (q: Question, answers: Answers) => answers[q.id] === q.answer;
 export const score = (exam: Exam, answers: Answers) => exam.questions.filter((q) => isRight(q, answers)).length;
 

@@ -1,0 +1,29 @@
+{
+  "examId": "01-electricity",
+  "finishedAt": "2026-12-30T23:11:22.362Z",
+  "seconds": 573,
+  "score": 19,
+  "total": 20,
+  "answers": {
+    "supply-label": 1,
+    "led-current": 1,
+    "easy-path": 3,
+    "ammeter-bypass": 2,
+    "double-current": 1,
+    "missing-ground": 3,
+    "pick-resistor": 0,
+    "joined-current": 2,
+    "fuse-count": 1,
+    "bigger-resistor": 3,
+    "bad-connector": 1,
+    "measure-volts": 0,
+    "resistor-burns": 2,
+    "stacked-sources": 3,
+    "blue-led": 0,
+    "series-heat": 3,
+    "electrons-energy": 1,
+    "unknown-led": 3,
+    "fuse-place": 2,
+    "battery-short": 2
+  }
+}
