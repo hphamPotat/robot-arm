@@ -1,0 +1,114 @@
+{
+  "name": "Exercise 2: Kirchhoff's current law (KCL)",
+  "description": "┌── 300 Ω ──┐\n9V+ ── 100 Ω ─┤                       ├── back to 9V−\n                           └── 600 Ω ──┘\nWhat is the total current? Hint: two parallel resistors combine as (A × B) ÷ (A + B).\nHow many volts does the 100 Ω take, and how many are left for the parallel pair?\nHow much current goes through each branch? Check it with KCL.\nWhich resistor gets hottest? Guess before you calculate.",
+  "parts": [
+    {
+      "id": "p4d24229c",
+      "type": "battery9",
+      "x": -4,
+      "y": 4,
+      "rot": 0,
+      "value": 9
+    },
+    {
+      "id": "p18f367c8",
+      "type": "resistor",
+      "x": -12,
+      "y": -4,
+      "rot": 0,
+      "value": 100
+    },
+    {
+      "id": "p55f99bd8",
+      "type": "resistor",
+      "x": -1,
+      "y": -8,
+      "rot": 0,
+      "value": 300
+    },
+    {
+      "id": "p20edafb2",
+      "type": "resistor",
+      "x": -3,
+      "y": -4,
+      "rot": 0,
+      "value": 600
+    },
+    {
+      "id": "pcc02f5d4",
+      "type": "junction",
+      "x": 4,
+      "y": -4,
+      "rot": 0,
+      "value": 0
+    }
+  ],
+  "wires": [
+    {
+      "id": "pc6ca97f9",
+      "a": {
+        "part": "p4d24229c",
+        "pin": 0
+      },
+      "b": {
+        "part": "p18f367c8",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pb96e37a5",
+      "a": {
+        "part": "p18f367c8",
+        "pin": 1
+      },
+      "b": {
+        "part": "p55f99bd8",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pc6271a40",
+      "a": {
+        "part": "p18f367c8",
+        "pin": 1
+      },
+      "b": {
+        "part": "p20edafb2",
+        "pin": 0
+      }
+    },
+    {
+      "id": "peddb248f",
+      "a": {
+        "part": "p55f99bd8",
+        "pin": 1
+      },
+      "b": {
+        "part": "pcc02f5d4",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p0f533b9c",
+      "a": {
+        "part": "p20edafb2",
+        "pin": 1
+      },
+      "b": {
+        "part": "pcc02f5d4",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p37661b11",
+      "a": {
+        "part": "pcc02f5d4",
+        "pin": 0
+      },
+      "b": {
+        "part": "p4d24229c",
+        "pin": 1
+      }
+    }
+  ]
+}

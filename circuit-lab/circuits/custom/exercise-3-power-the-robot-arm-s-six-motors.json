@@ -1,0 +1,360 @@
+{
+  "name": "Exercise 3: power the robot arm's six motors",
+  "description": "The SO-101's power and signal wiring, simplified. The parts are placed and you add the wires. The servos are numbered from the base:\n\n- **1** base turn, 20% weight, about 0.24 A\n- **2** shoulder, 60%, about 0.42 A\n- **3** elbow, 40%, about 0.33 A\n- **4** wrist bend, 20%, about 0.24 A\n- **5** wrist turn, 10%, about 0.2 A\n- **6** gripper, 10%, about 0.2 A\n\nLeft column, top to bottom: 1, 2, 3. Right column: 4, 5, 6.\n\n**Predict first**\n1. How many amps will the ammeter show?\n2. Which gets fewer volts, servo 1 or servo 6? Why?\n\n**Wire it with the power off**\n3. Red: supply +, ammeter, servo 1, then on from servo to servo up to 6.\n4. Brown: supply −, servo 1, then on from servo to servo in the same way.\n5. Orange: pin ~9, servo 1, then on from servo to servo in the same way.\n6. One more wire is needed before anything moves. Which one?\n\n**Turn it on and check**\n7. Compare the ammeter with your prediction.\n8. Put the voltmeter across red and brown of servo 1, then servo 6.\n\n**Then experiment, one change at a time**\n9. Set the shoulder to 100%. What happens to the *other* servos' volts? Look at the second decimal.\n10. Remove the wire from step 6. What stops, and what doesn't?\n11. Put it back. Now run the red chain from the board's 5V instead of the supply. What happens, and why?",
+  "parts": [
+    {
+      "id": "pccd7ed13",
+      "type": "board",
+      "x": -15,
+      "y": 19,
+      "rot": 0,
+      "value": 5
+    },
+    {
+      "id": "pd722a502",
+      "type": "supply",
+      "x": -16,
+      "y": 9,
+      "rot": 0,
+      "value": 5
+    },
+    {
+      "id": "p1e9f66ce",
+      "type": "servo",
+      "x": -4,
+      "y": 33,
+      "rot": 0,
+      "value": 10
+    },
+    {
+      "id": "pce152ae6",
+      "type": "servo",
+      "x": -4,
+      "y": 23,
+      "rot": 0,
+      "value": 40
+    },
+    {
+      "id": "p107a5a63",
+      "type": "servo",
+      "x": -4,
+      "y": 28,
+      "rot": 0,
+      "value": 20
+    },
+    {
+      "id": "pbf21863e",
+      "type": "servo",
+      "x": -4,
+      "y": 38,
+      "rot": 0,
+      "value": 10
+    },
+    {
+      "id": "p42edfc19",
+      "type": "servo",
+      "x": -4,
+      "y": 13,
+      "rot": 0,
+      "value": 20
+    },
+    {
+      "id": "p4a1272b0",
+      "type": "servo",
+      "x": -4,
+      "y": 18,
+      "rot": 0,
+      "value": 60
+    },
+    {
+      "id": "pfaaafdb5",
+      "type": "ammeter",
+      "x": -12,
+      "y": 13,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "p2e485357",
+      "type": "voltmeter",
+      "x": -6,
+      "y": 6,
+      "rot": 0,
+      "value": 0
+    },
+    {
+      "id": "p17c554d2",
+      "type": "voltmeter",
+      "x": -4,
+      "y": 44,
+      "rot": 0,
+      "value": 0
+    }
+  ],
+  "wires": [
+    {
+      "id": "pfb74fa26",
+      "a": {
+        "part": "pd722a502",
+        "pin": 0
+      },
+      "b": {
+        "part": "pfaaafdb5",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p969a8455",
+      "a": {
+        "part": "pfaaafdb5",
+        "pin": 1
+      },
+      "b": {
+        "part": "p42edfc19",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p1d7c96a5",
+      "a": {
+        "part": "p42edfc19",
+        "pin": 1
+      },
+      "b": {
+        "part": "p4a1272b0",
+        "pin": 1
+      }
+    },
+    {
+      "id": "pbed8f21e",
+      "a": {
+        "part": "p4a1272b0",
+        "pin": 1
+      },
+      "b": {
+        "part": "pce152ae6",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p713e4818",
+      "a": {
+        "part": "pce152ae6",
+        "pin": 1
+      },
+      "b": {
+        "part": "p107a5a63",
+        "pin": 1
+      }
+    },
+    {
+      "id": "pe2af1fc8",
+      "a": {
+        "part": "p107a5a63",
+        "pin": 1
+      },
+      "b": {
+        "part": "p1e9f66ce",
+        "pin": 1
+      }
+    },
+    {
+      "id": "peba37076",
+      "a": {
+        "part": "p1e9f66ce",
+        "pin": 1
+      },
+      "b": {
+        "part": "pbf21863e",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p93d59aca",
+      "a": {
+        "part": "pd722a502",
+        "pin": 1
+      },
+      "b": {
+        "part": "p42edfc19",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p755e1e1f",
+      "a": {
+        "part": "p42edfc19",
+        "pin": 0
+      },
+      "b": {
+        "part": "p4a1272b0",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p08f65d40",
+      "a": {
+        "part": "p4a1272b0",
+        "pin": 0
+      },
+      "b": {
+        "part": "pce152ae6",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p29e93b6c",
+      "a": {
+        "part": "pce152ae6",
+        "pin": 0
+      },
+      "b": {
+        "part": "p107a5a63",
+        "pin": 0
+      }
+    },
+    {
+      "id": "pc21af3a9",
+      "a": {
+        "part": "p107a5a63",
+        "pin": 0
+      },
+      "b": {
+        "part": "p1e9f66ce",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p2257f9e8",
+      "a": {
+        "part": "p1e9f66ce",
+        "pin": 0
+      },
+      "b": {
+        "part": "pbf21863e",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p380ce5f0",
+      "a": {
+        "part": "pccd7ed13",
+        "pin": 2
+      },
+      "b": {
+        "part": "p42edfc19",
+        "pin": 2
+      }
+    },
+    {
+      "id": "pb9a2a3a5",
+      "a": {
+        "part": "p42edfc19",
+        "pin": 2
+      },
+      "b": {
+        "part": "p4a1272b0",
+        "pin": 2
+      }
+    },
+    {
+      "id": "pce3807d3",
+      "a": {
+        "part": "p4a1272b0",
+        "pin": 2
+      },
+      "b": {
+        "part": "pce152ae6",
+        "pin": 2
+      }
+    },
+    {
+      "id": "p3ade9eae",
+      "a": {
+        "part": "pce152ae6",
+        "pin": 2
+      },
+      "b": {
+        "part": "p107a5a63",
+        "pin": 2
+      }
+    },
+    {
+      "id": "pb680e735",
+      "a": {
+        "part": "p107a5a63",
+        "pin": 2
+      },
+      "b": {
+        "part": "p1e9f66ce",
+        "pin": 2
+      }
+    },
+    {
+      "id": "pa4806dd2",
+      "a": {
+        "part": "p1e9f66ce",
+        "pin": 2
+      },
+      "b": {
+        "part": "pbf21863e",
+        "pin": 2
+      }
+    },
+    {
+      "id": "p50d915b5",
+      "a": {
+        "part": "pccd7ed13",
+        "pin": 1
+      },
+      "b": {
+        "part": "pd722a502",
+        "pin": 1
+      }
+    },
+    {
+      "id": "pbfdd8b47",
+      "a": {
+        "part": "p2e485357",
+        "pin": 0
+      },
+      "b": {
+        "part": "p42edfc19",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p76f31b9d",
+      "a": {
+        "part": "p2e485357",
+        "pin": 1
+      },
+      "b": {
+        "part": "p42edfc19",
+        "pin": 0
+      }
+    },
+    {
+      "id": "p37453fd3",
+      "a": {
+        "part": "p17c554d2",
+        "pin": 0
+      },
+      "b": {
+        "part": "pbf21863e",
+        "pin": 1
+      }
+    },
+    {
+      "id": "p7756d58f",
+      "a": {
+        "part": "p17c554d2",
+        "pin": 1
+      },
+      "b": {
+        "part": "pbf21863e",
+        "pin": 0
+      }
+    }
+  ]
+}
